@@ -4,7 +4,7 @@
 
 <div class="d-sm-flex align-items-center justify-content-between mb-4">
     <div>
-        <h1 class="h3 mb-0 text-gray-800 font-weight-bold">Form Pemesanan Jadwal Operasi</h1>
+        <h3 class="h4 mb-0 text-gray-800 font-weight-bold">PENDAFTARAN OPERASI ELEKTIF INSTALASI BEDAH SENTRAL</h3>
         <p class="text-muted small mb-0">Input data registrasi pemesanan jadwal kamar operasi Instalasi Bedah Sentral</p>
     </div>
     <a href="<?= site_url('jadwal') ?>" class="btn btn-sm btn-secondary shadow-sm">

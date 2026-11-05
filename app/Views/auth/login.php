@@ -25,7 +25,7 @@
             border: none;
         }
         .bg-login-hero {
-            background: linear-gradient(135deg, #0f766e 0%, #115e59 100%);
+            background: linear-gradient(180deg, #ffffffff 40%, #ffffffff 60%);
             display: flex;
             flex-direction: column;
             justify-content: center;
@@ -55,13 +55,13 @@
                     <div class="row no-gutters">
                         <!-- Left Hospital Info Panel -->
                         <div class="col-lg-5 bg-login-hero d-none d-lg-flex">
-                            <i class="fas fa-hospital-alt mb-3" style="font-size: 4rem;"></i>
-                            <h3 class="font-weight-bold mb-1">KAMAR BEDAH</h3>
-                            <h5 class="text-light mb-3 font-weight-normal">Instalasi Bedah Sentral</h5>
-                            <p class="small text-white-50 mb-4">
-                                Sistem Informasi Pemesanan Jadwal Operasi & Manajemen Pelayanan Bedah
+                            <img src="<?= base_url('assets/img/logo.jpg') ?>"  alt="Logo" class="img-fluid">
+                           
+                            <h5 class="text-dark mb-3 font-weight-normal">Instalasi Bedah Sentral</h5>
+                            <p class="small text-black-50 mb-4">
+                                Info Pemesanan Jadwal Operasi
                             </p>
-                            <div class="border-top border-white-50 pt-3 w-100 small text-white-50">
+                            <div class="border-top border-white-50 pt-3 w-100 small text-black-50">
                                 <div><i class="fas fa-check-circle mr-1 text-success"></i> Manajemen Master Data</div>
                                 <div><i class="fas fa-check-circle mr-1 text-success"></i> Pemesanan Jadwal Operasi</div>
                                 <div><i class="fas fa-check-circle mr-1 text-success"></i> Laporan & Rekapitulasi Kasus</div>
@@ -111,7 +111,7 @@
                                     </div>
                                 </div>
 
-                                <button type="submit" class="btn btn-primary btn-block font-weight-bold py-2 shadow-sm">
+                                <button type="submit" class="btn btn-warning btn-block font-weight-bold py-2 shadow-sm">
                                     <i class="fas fa-sign-in-alt mr-1"></i> Masuk ke Sistem
                                 </button>
                             </form>
@@ -119,7 +119,7 @@
                             <hr class="my-4">
 
                             <!-- Quick Demo Login Buttons -->
-                            <div class="text-center">
+                            <!-- <div class="text-center">
                                 <p class="small text-muted mb-2 font-weight-bold">Akun Demo Cepat:</p>
                                 <div class="d-flex justify-content-center">
                                     <button type="button" class="btn btn-sm btn-outline-danger mr-2" onclick="setLogin('admin', 'admin123')">
@@ -129,7 +129,7 @@
                                         <i class="fas fa-user-nurse mr-1"></i> User (perawat / user123)
                                     </button>
                                 </div>
-                            </div>
+                            </div> -->
 
                         </div>
                     </div>

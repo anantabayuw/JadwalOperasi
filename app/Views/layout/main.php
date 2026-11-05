@@ -25,15 +25,19 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@ttskch/select2-bootstrap4-theme@1.5.2/dist/select2-bootstrap4.min.css">
 
     <style>
+        body {
+            font-size: 0.85rem;
+        }
         .sidebar {
             background-color: #1a4d6e;
             background-image: linear-gradient(180deg, #163e59 10%, #0d2538 100%);
         }
         .sidebar .nav-item .nav-link {
-            padding: 0.75rem 1rem;
+            padding: 0.65rem 1rem;
+            font-size: 0.82rem;
         }
         .sidebar-brand-icon {
-            font-size: 1.6rem;
+            font-size: 1.4rem;
         }
         .card {
             border-radius: 0.5rem;
@@ -45,30 +49,32 @@
         }
         .table thead th {
             vertical-align: middle;
-            font-size: 0.8rem;
+            font-size: 0.74rem;
             text-transform: uppercase;
             letter-spacing: 0.5px;
             white-space: nowrap;
         }
         .table tbody td {
             vertical-align: middle;
-            font-size: 0.85rem;
+            font-size: 0.78rem;
         }
         .badge-role {
-            font-size: 0.7rem;
+            font-size: 0.68rem;
             padding: 0.25rem 0.6rem;
             text-transform: uppercase;
         }
         /* Spreadsheet table styling matching the uploaded image */
-        .table-operasi thead th {
+        .table-operasi thead th, .table-spreadsheet thead th {
             background-color: #c9e8dc !important;
             color: #144e39 !important;
             border-color: #9eccbb !important;
             font-weight: 700;
             text-align: center;
+            font-size: 0.70rem !important;
         }
-        .table-operasi th, .table-operasi td {
+        .table-operasi th, .table-operasi td, .table-spreadsheet th, .table-spreadsheet td {
             border-color: #e0e0e0;
+            font-size: 0.74rem;
         }
         .badge-status-terjadwal {
             background-color: #e3f2fd;
@@ -103,7 +109,7 @@
                     <i class="fas fa-hospital-alt text-teal"></i>
                 </div>
                 <div class="sidebar-brand-text mx-2 text-left">
-                    <span class="font-weight-bold" style="font-size: 1rem; letter-spacing: 0.5px;">OK SENTRAL</span>
+                    <span class="font-weight-bold" style="font-size: 1rem; letter-spacing: 0.5px;">BEDAH SENTRAL</span>
                     <div style="font-size: 0.65rem; color: #a5d8f7; text-transform: none;">Jadwal Operasi</div>
                 </div>
             </a>
@@ -121,39 +127,9 @@
 
             <!-- Divider -->
             <hr class="sidebar-divider">
-
-            <!-- Heading -->
-            <div class="sidebar-heading">
-                Pelayanan Operasi
-            </div>
-
-            <!-- Nav Item - Jadwal Operasi -->
-            <li class="nav-item <?= (uri_string() === 'jadwal') ? 'active' : '' ?>">
-                <a class="nav-link" href="<?= site_url('jadwal') ?>">
-                    <i class="fas fa-fw fa-calendar-check"></i>
-                    <span>Jadwal Operasi</span>
-                </a>
-            </li>
-
-            <!-- Nav Item - Form Pemesanan -->
-            <li class="nav-item <?= (uri_string() === 'jadwal/create') ? 'active' : '' ?>">
-                <a class="nav-link" href="<?= site_url('jadwal/create') ?>">
-                    <i class="fas fa-fw fa-plus-circle text-success"></i>
-                    <span>Pemesanan Baru</span>
-                </a>
-            </li>
-
-            <!-- Nav Item - Laporan -->
-            <li class="nav-item <?= (strpos(uri_string(), 'laporan') === 0) ? 'active' : '' ?>">
-                <a class="nav-link" href="<?= site_url('laporan') ?>">
-                    <i class="fas fa-fw fa-file-invoice text-warning"></i>
-                    <span>Laporan & Analitik</span>
-                </a>
-            </li>
-
-            <?php if (session()->get('role') === 'admin'): ?>
+  <?php if (session()->get('role') === 'admin'): ?>
             <!-- Divider -->
-            <hr class="sidebar-divider">
+           
 
             <!-- Heading -->
             <div class="sidebar-heading text-warning">
@@ -199,8 +175,39 @@
                     </div>
                 </div>
             </li>
+            <hr class="sidebar-divider">
             <?php endif; ?>
+ 
+            <!-- Heading -->
+            <div class="sidebar-heading">
+                Pelayanan Operasi
+            </div>
 
+            <!-- Nav Item - Jadwal Operasi -->
+            <li class="nav-item <?= (uri_string() === 'jadwal') ? 'active' : '' ?>">
+                <a class="nav-link" href="<?= site_url('jadwal') ?>">
+                    <i class="fas fa-fw fa-calendar-check"></i>
+                    <span>Jadwal Operasi</span>
+                </a>
+            </li>
+
+            <!-- Nav Item - Form Pemesanan -->
+            <li class="nav-item <?= (uri_string() === 'jadwal/create') ? 'active' : '' ?>">
+                <a class="nav-link" href="<?= site_url('jadwal/create') ?>">
+                    <i class="fas fa-fw fa-plus-circle text-success"></i>
+                    <span>Pendaftaran Operasi</span>
+                </a>
+            </li>
+
+            <!-- Nav Item - Laporan -->
+            <li class="nav-item <?= (strpos(uri_string(), 'laporan') === 0) ? 'active' : '' ?>">
+                <a class="nav-link" href="<?= site_url('laporan') ?>">
+                    <i class="fas fa-fw fa-file-invoice text-warning"></i>
+                    <span>Laporan & Analitik</span>
+                </a>
+            </li>
+
+          
             <!-- Divider -->
             <hr class="sidebar-divider d-none d-md-block">
 
@@ -252,11 +259,11 @@
                     <ul class="navbar-nav ml-auto">
 
                         <!-- Quick Add Surgery Button -->
-                        <li class="nav-item my-auto mr-3">
+                        <!-- <li class="nav-item my-auto mr-3">
                             <a href="<?= site_url('jadwal/create') ?>" class="btn btn-sm btn-primary shadow-sm">
                                 <i class="fas fa-plus fa-sm text-white-50 mr-1"></i> Pesan Jadwal
                             </a>
-                        </li>
+                        </li> -->
 
                         <div class="topbar-divider d-none d-sm-block"></div>
 

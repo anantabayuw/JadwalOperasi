@@ -6,7 +6,7 @@
     .table-spreadsheet {
         border-collapse: collapse;
         font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-        font-size: 0.82rem;
+        font-size: 0.75rem;
     }
     .table-spreadsheet thead tr th {
         background-color: #c9e8dc !important;
@@ -14,16 +14,25 @@
         border: 1px solid #a3cfbe !important;
         text-align: center;
         vertical-align: middle;
-        padding: 8px 6px;
+        padding: 6px 5px;
         white-space: nowrap;
         font-weight: 700;
-        font-size: 0.76rem;
+        font-size: 0.70rem;
     }
     .table-spreadsheet tbody td {
         border: 1px solid #d3d3d3 !important;
-        padding: 6px 8px;
+        padding: 5px 6px;
         vertical-align: middle;
         white-space: nowrap;
+        font-size: 0.74rem;
+    }
+    .table-spreadsheet .badge {
+        font-size: 0.68rem;
+        padding: 0.2rem 0.45rem;
+    }
+    .table-spreadsheet .btn-group .btn {
+        padding: 0.15rem 0.35rem;
+        font-size: 0.70rem;
     }
     .table-spreadsheet tbody tr:hover {
         background-color: #f1f8f5;
@@ -40,7 +49,7 @@
 <div class="d-sm-flex align-items-center justify-content-between mb-3">
     <div>
         <h1 class="h3 mb-0 text-gray-800 font-weight-bold">
-            <i class="fas fa-calendar-alt text-primary mr-2"></i>Jadwal Pemesanan Kamar Operasi
+            <i class="fas fa-calendar-alt text-primary mr-2"></i>Jadwal Pemesanan Operasi
         </h1>
         <p class="text-muted small mb-0">Format tampilan tabel registrasi pemesanan jadwal operasi Instalasi Bedah Sentral</p>
     </div>
