@@ -1,7 +1,7 @@
 /*
  Navicat Premium Data Transfer
 
- Source Server         : Localhost
+ Source Server         : localhost
  Source Server Type    : MySQL
  Source Server Version : 100432 (10.4.32-MariaDB)
  Source Host           : localhost:3306
@@ -11,7 +11,7 @@
  Target Server Version : 100432 (10.4.32-MariaDB)
  File Encoding         : 65001
 
- Date: 04/11/2026 06:00:53
+ Date: 05/11/2026 09:27:13
 */
 
 SET NAMES utf8mb4;
@@ -57,28 +57,11 @@ CREATE TABLE `jadwal_operasi`  (
   INDEX `id_divisi`(`id_divisi` ASC) USING BTREE,
   INDEX `id_dokter`(`id_dokter` ASC) USING BTREE,
   INDEX `id_anastesi`(`id_anastesi` ASC) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 18 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_ci ROW_FORMAT = Dynamic;
+) ENGINE = InnoDB AUTO_INCREMENT = 18 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Records of jadwal_operasi
 -- ----------------------------
-INSERT INTO `jadwal_operasi` VALUES (1, 'OP-20260901-0001', '2026-08-31 10:49:07', 1, '2026-09-01', '08:00:00', 'Sdr. Gibran sarfow', '3435454', '5 tahun', 'LAKI - LAKI', 1, 1, 'TE', 'TE', 1, 1, 1, 1, '085640741382', 'TERJADWAL', NULL, NULL, 1, '2026-08-31 10:49:07', '2026-08-31 10:49:07');
-INSERT INTO `jadwal_operasi` VALUES (2, 'OP-20260901-0002', '2026-08-31 10:49:00', 1, '2026-09-01', '08:30:00', 'Tn. saiman', '00434214', '50th', 'LAKI - LAKI', 3, 1, 'Batu ginjal sinistra', 'Open extended Pyelolithotomy sinistra', 1, 2, 2, 1, '087780011300', 'TERJADWAL', NULL, NULL, 1, '2026-08-31 10:49:00', '2026-08-31 10:49:00');
-INSERT INTO `jadwal_operasi` VALUES (3, 'OP-20260901-0003', '2026-08-31 10:51:21', 1, '2026-09-01', '09:00:00', 'Tn. alis', '00434622', '47th', 'LAKI - LAKI', 3, 1, 'Hidronefrosis sinistra ec stenosis uretra sinistra', 'URS sinistra - RPG', 1, 2, 2, 1, '087780011300', 'TERJADWAL', NULL, NULL, 1, '2026-08-31 10:51:21', '2026-08-31 10:51:21');
-INSERT INTO `jadwal_operasi` VALUES (4, 'OP-20260901-0004', '2026-08-31 10:51:47', 1, '2026-09-01', '09:30:00', 'Ny. Solikha', '3431522', '50 tahun', 'PEREMPUAN', 1, 1, 'Oda glaukoma', 'OD trabektomi', 1, 3, 3, 2, '085640741382', 'TERJADWAL', NULL, NULL, 1, '2026-08-31 10:51:47', '2026-08-31 10:51:47');
-INSERT INTO `jadwal_operasi` VALUES (5, 'OP-20260901-0005', '2026-08-31 10:56:46', 1, '2026-09-01', '10:00:00', 'Tn. ade', '00490248', '34th', 'LAKI - LAKI', 3, 1, 'Impaksi', 'Odontectomy', 1, 4, 4, 1, '087780011300', 'TERJADWAL', NULL, NULL, 1, '2026-08-31 10:56:46', '2026-08-31 10:56:46');
-INSERT INTO `jadwal_operasi` VALUES (6, 'OP-20260901-0006', '2026-08-31 10:57:15', 1, '2026-09-01', '10:30:00', 'Sdr. Achmad jafar', '522325', '25 tahun', 'LAKI - LAKI', 1, 1, 'Tumor wajah', 'Eksisi luas', 1, 5, 5, 1, '085640741382', 'TERJADWAL', NULL, NULL, 1, '2026-08-31 10:57:15', '2026-08-31 10:57:15');
-INSERT INTO `jadwal_operasi` VALUES (7, 'OP-20260901-0007', '2026-08-31 11:30:41', 1, '2026-09-01', '11:00:00', 'Tn. Luky hendru', '3430103', '40 tahun', 'LAKI - LAKI', 1, 1, 'Tumor bahu sinistra', 'Eksisi', 1, 5, 6, 1, '085640741382', 'TERJADWAL', NULL, NULL, 1, '2026-08-31 11:30:41', '2026-08-31 11:30:41');
-INSERT INTO `jadwal_operasi` VALUES (8, 'OP-20260901-0008', '2026-08-31 12:02:46', 1, '2026-09-01', '11:30:00', 'An. Muchsin', '00425375', '9 tahun', 'LAKI - LAKI', 1, 1, 'Union fx Humerus Ds', 'Removal implant', 1, 6, 7, 2, '085640741382', 'TERJADWAL', NULL, NULL, 1, '2026-08-31 12:02:46', '2026-08-31 12:02:46');
-INSERT INTO `jadwal_operasi` VALUES (9, 'OP-20260901-0009', '2026-08-31 12:07:41', 1, '2026-09-01', '12:00:00', 'Ny. Nurhikmah', '00433888', '40 tahun', 'PEREMPUAN', 1, 1, 'Obs jaundice ec tumor caput pankreas', 'Laparatomi Eksplorasi CBD by pass bilio', 1, 7, 8, 1, '085640741382', 'TERJADWAL', NULL, NULL, 1, '2026-08-31 12:07:41', '2026-08-31 12:07:41');
-INSERT INTO `jadwal_operasi` VALUES (10, 'OP-20260901-0010', '2026-08-31 12:10:00', 1, '2026-09-01', '12:30:00', 'Umi kalsum', '00332784', '30', 'PEREMPUAN', 4, 1, 'Nodul pv', 'Laringoskopi', 1, 1, 1, 3, '08123456789', 'TERJADWAL', NULL, NULL, 1, '2026-08-31 12:10:00', '2026-08-31 12:10:00');
-INSERT INTO `jadwal_operasi` VALUES (11, 'OP-20260901-0011', '2026-08-31 12:16:15', 1, '2026-09-01', '13:00:00', 'Urmila sari', '00426104', '25', 'PEREMPUAN', 4, 1, '4.8 ed', 'Odont', 1, 4, 4, 3, '08234567890', 'TERJADWAL', NULL, NULL, 1, '2026-08-31 12:16:15', '2026-08-31 12:16:15');
-INSERT INTO `jadwal_operasi` VALUES (12, 'OP-20260901-0012', '2026-08-31 12:20:00', 1, '2026-09-01', '13:30:00', 'Fadlilah ardila', '00384154', '28', 'PEREMPUAN', 4, 1, '4.8 ed', 'Odont', 1, 4, 4, 3, '08198765432', 'TERJADWAL', NULL, NULL, 1, '2026-08-31 12:20:00', '2026-08-31 12:20:00');
-INSERT INTO `jadwal_operasi` VALUES (13, 'OP-20260901-0013', '2026-08-31 12:30:00', 1, '2026-09-01', '14:00:00', 'Yoyo dadang', '00861570', '60', 'LAKI - LAKI', 4, 1, 'Striktur uretra', 'Kalibrasi uretra', 1, 2, 2, 3, '08134567891', 'TERJADWAL', NULL, NULL, 1, '2026-08-31 12:30:00', '2026-08-31 12:30:00');
-INSERT INTO `jadwal_operasi` VALUES (14, 'OP-20260901-0014', '2026-08-31 12:21:15', 1, '2026-09-01', '14:30:00', 'Kasan', '3424398', '66', 'LAKI - LAKI', 4, 1, 'DJ stent s', 'AFF stent', 1, 2, 2, 1, '087780011300', 'TERJADWAL', NULL, NULL, 1, '2026-08-31 12:21:15', '2026-08-31 12:21:15');
-INSERT INTO `jadwal_operasi` VALUES (15, 'OP-20260901-0015', '2026-08-31 12:22:15', 1, '2026-09-01', '15:00:00', 'Kasiyah', '3332318', '55', 'PEREMPUAN', 4, 1, 'Od lithiasis', 'Eksisi lithiasis', 1, 3, 3, 3, '085640741382', 'TERJADWAL', NULL, NULL, 1, '2026-08-31 12:22:15', '2026-08-31 12:22:15');
-INSERT INTO `jadwal_operasi` VALUES (16, 'OP-20260901-0016', '2026-08-31 12:24:31', 1, '2026-09-01', '15:30:00', 'Musthufa', '3340038', '75', 'LAKI - LAKI', 4, 1, 'Striktur uretra', 'Kalibrasi uretra', 1, 2, 2, 3, '087780011300', 'TERJADWAL', NULL, NULL, 1, '2026-08-31 12:24:31', '2026-08-31 12:24:31');
-INSERT INTO `jadwal_operasi` VALUES (17, 'OP-20260901-0017', '2026-08-31 12:26:00', 1, '2026-09-01', '16:00:00', 'Rano sawil', '00421020', '41', 'LAKI - LAKI', 4, 1, 'Str Oloid pedis', 'Eksisi', 1, 5, 6, 3, '085640741382', 'TERJADWAL', NULL, NULL, 1, '2026-08-31 12:26:00', '2026-08-31 12:26:00');
 
 -- ----------------------------
 -- Table structure for migrations
@@ -93,7 +76,7 @@ CREATE TABLE `migrations`  (
   `time` int NOT NULL,
   `batch` int UNSIGNED NOT NULL,
   PRIMARY KEY (`id`) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 2 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_ci ROW_FORMAT = Dynamic;
+) ENGINE = InnoDB AUTO_INCREMENT = 2 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Records of migrations
@@ -113,7 +96,7 @@ CREATE TABLE `mst_anastesi`  (
   `created_at` datetime NULL DEFAULT NULL,
   `updated_at` datetime NULL DEFAULT NULL,
   PRIMARY KEY (`id`) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 5 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_ci ROW_FORMAT = Dynamic;
+) ENGINE = InnoDB AUTO_INCREMENT = 5 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Records of mst_anastesi
@@ -121,7 +104,6 @@ CREATE TABLE `mst_anastesi`  (
 INSERT INTO `mst_anastesi` VALUES (1, 'dr. RIA Veni S., Sp.An', 'Dokter Spesialis Anestesiologi', '085640741382', 'aktif', NULL, NULL);
 INSERT INTO `mst_anastesi` VALUES (2, 'dr. TRISANTO NUGROHO, Sp.An', 'Dokter Spesialis Anestesiologi', '085640741383', 'aktif', NULL, NULL);
 INSERT INTO `mst_anastesi` VALUES (3, 'LOKAL ANESTESI', 'Anestesi Lokal', '-', 'aktif', NULL, NULL);
-INSERT INTO `mst_anastesi` VALUES (4, 'dr. Hendra Wijaya, Sp.An', 'Dokter Spesialis Anestesiologi', '081398765432', 'aktif', NULL, NULL);
 
 -- ----------------------------
 -- Table structure for mst_divisibedah
@@ -135,7 +117,7 @@ CREATE TABLE `mst_divisibedah`  (
   `created_at` datetime NULL DEFAULT NULL,
   `updated_at` datetime NULL DEFAULT NULL,
   PRIMARY KEY (`id`) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 11 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_ci ROW_FORMAT = Dynamic;
+) ENGINE = InnoDB AUTO_INCREMENT = 12 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Records of mst_divisibedah
@@ -150,6 +132,7 @@ INSERT INTO `mst_divisibedah` VALUES (7, 'DIGESTIF', 'Bedah Saluran Cerna', 'akt
 INSERT INTO `mst_divisibedah` VALUES (8, 'OBSGYN', 'Obstetri & Ginekologi', 'aktif', NULL, NULL);
 INSERT INTO `mst_divisibedah` VALUES (9, 'BEDAH ANAK', 'Spesialis Bedah Anak', 'aktif', NULL, NULL);
 INSERT INTO `mst_divisibedah` VALUES (10, 'BEDAH SARAF', 'Spesialis Bedah Saraf', 'aktif', NULL, NULL);
+INSERT INTO `mst_divisibedah` VALUES (11, 'ONKOLOGI', 'Spesialis Bedah Onkologi', 'aktif', NULL, NULL);
 
 -- ----------------------------
 -- Table structure for mst_dokter
@@ -166,21 +149,31 @@ CREATE TABLE `mst_dokter`  (
   `updated_at` datetime NULL DEFAULT NULL,
   PRIMARY KEY (`id`) USING BTREE,
   INDEX `id_divisi`(`id_divisi` ASC) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 11 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_ci ROW_FORMAT = Dynamic;
+) ENGINE = InnoDB AUTO_INCREMENT = 21 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Records of mst_dokter
 -- ----------------------------
 INSERT INTO `mst_dokter` VALUES (1, 'dr. FAHMI NOVIEL, Sp.THT, M.Kes', 'Spesialis THT-KL', 1, '081234567801', 'aktif', NULL, NULL);
-INSERT INTO `mst_dokter` VALUES (2, 'dr. Moch. Fairuz Zahran, Sp.U', 'Spesialis Urologi', 2, '087780011300', 'aktif', NULL, NULL);
+INSERT INTO `mst_dokter` VALUES (2, 'dr. Moch. Fairuz Zahran, Sp.U', 'Spesialis Urologi', 2, '087780011300', 'aktif', NULL, '2026-11-05 00:51:01');
 INSERT INTO `mst_dokter` VALUES (3, 'dr. Rima Oktaviani, Sp.M', 'Spesialis Mata', 3, '081234567803', 'aktif', NULL, NULL);
 INSERT INTO `mst_dokter` VALUES (4, 'drg. Sukamto, Sp.BM', 'Spesialis Bedah Mulut', 4, '081234567804', 'aktif', NULL, NULL);
-INSERT INTO `mst_dokter` VALUES (5, 'dr. Irawan Eko Boedjo Margono, Sp.B', 'Spesialis Bedah Umum', 5, '081234567805', 'aktif', NULL, NULL);
+INSERT INTO `mst_dokter` VALUES (5, 'dr. Irawan Eko Boedjo Margono, Sp.B', 'Spesialis Bedah Umum', 5, '081234567805', 'aktif', NULL, '2026-11-05 00:50:39');
 INSERT INTO `mst_dokter` VALUES (6, 'dr. WAHYUDIN, Sp.B', 'Spesialis Bedah Umum', 5, '081234567806', 'aktif', NULL, NULL);
-INSERT INTO `mst_dokter` VALUES (7, 'dr. Alamindulloh, Sp.OT', 'Spesialis Orthopedi', 6, '081234567807', 'aktif', NULL, NULL);
-INSERT INTO `mst_dokter` VALUES (8, 'dr. HILDAYATI SAMSIAH, Sp.B', 'Spesialis Bedah Digestif/Umum', 7, '081234567808', 'aktif', NULL, NULL);
-INSERT INTO `mst_dokter` VALUES (9, 'dr. Bambang Sudarmono, Sp.OG', 'Spesialis Kebidanan & Kandungan', 8, '081234567809', 'aktif', NULL, NULL);
-INSERT INTO `mst_dokter` VALUES (10, 'dr. Ahmad Fauzi, Sp.BA', 'Spesialis Bedah Anak', 9, '081234567810', 'aktif', NULL, NULL);
+INSERT INTO `mst_dokter` VALUES (7, 'dr. Alaminudin, Sp.OT', 'Spesialis Orthopedi', 6, '081234567807', 'aktif', NULL, '2026-11-05 00:48:24');
+INSERT INTO `mst_dokter` VALUES (8, 'dr. HIDAYATI SAMSIARAH,Sp.B K-BD,FINACS', 'Spesialis Bedah Digestif/Umum', 7, '081234567808', 'aktif', NULL, '2026-11-05 00:50:11');
+INSERT INTO `mst_dokter` VALUES (9, 'dr. PARJITO, SpOG', 'Spesialis Kebidanan & Kandungan', 8, '081234567809', 'aktif', NULL, '2026-11-05 00:49:50');
+INSERT INTO `mst_dokter` VALUES (10, 'dr. M. Wildan Zain, Sp.BA', 'Spesialis Bedah Anak', 9, '081234567810', 'aktif', NULL, '2026-11-05 00:49:10');
+INSERT INTO `mst_dokter` VALUES (11, 'dr. HENDRIAN WIDJAJA, SpOG', 'Spesialis Kebidanan & Kandungan', 8, '', 'aktif', NULL, '2026-11-05 01:00:08');
+INSERT INTO `mst_dokter` VALUES (12, 'dr. Abu Azhar, Sp.B', 'Spesialis Bedah Umum', 5, '', 'aktif', NULL, '2026-11-05 01:02:43');
+INSERT INTO `mst_dokter` VALUES (13, 'dr. Herry Santosa, Sp.OT (K), M.Kes', 'Spesialis Orthopedi', 6, '', 'aktif', NULL, '2026-11-05 01:00:36');
+INSERT INTO `mst_dokter` VALUES (14, 'dr. Heri Puryanto, MSC, Sp.THT', 'Spesialis THT', 1, '', 'aktif', NULL, '2026-11-05 01:00:21');
+INSERT INTO `mst_dokter` VALUES (15, 'dr. Zulfikar Ali, Sp.U(K)', 'Spesialis Bedah Urologi', 2, '', 'aktif', NULL, '2026-11-05 01:03:26');
+INSERT INTO `mst_dokter` VALUES (16, 'dr. IMAMATUL IBAROH, Sp.M,M.Msc', 'Spesial Mata', 3, '', 'aktif', NULL, '2026-11-05 01:00:50');
+INSERT INTO `mst_dokter` VALUES (17, 'dr. RIZAL HAKIM, Sp.BS', 'Spesialis Bedah Saraf', 10, '', 'aktif', NULL, '2026-11-05 01:03:08');
+INSERT INTO `mst_dokter` VALUES (18, 'dr. M. Reza Febrian, Sp. B., Susp. Onk (K)', 'Spesialis Bedah Onkologi', 11, '', 'aktif', NULL, '2026-11-05 01:02:35');
+INSERT INTO `mst_dokter` VALUES (19, 'dr. Dita Mintardi, Sp.M', 'Spesialis Mata', 3, '', 'aktif', NULL, '2026-11-05 00:59:57');
+INSERT INTO `mst_dokter` VALUES (20, 'dr. Nurbaiti, SP.T.H.T.K.L', 'Spesialis THT', 1, '', 'aktif', NULL, '2026-11-05 01:01:02');
 
 -- ----------------------------
 -- Table structure for mst_jenispasien
@@ -194,7 +187,7 @@ CREATE TABLE `mst_jenispasien`  (
   `created_at` datetime NULL DEFAULT NULL,
   `updated_at` datetime NULL DEFAULT NULL,
   PRIMARY KEY (`id`) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 5 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_ci ROW_FORMAT = Dynamic;
+) ENGINE = InnoDB AUTO_INCREMENT = 5 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Records of mst_jenispasien
@@ -216,15 +209,21 @@ CREATE TABLE `mst_kasus`  (
   `created_at` datetime NULL DEFAULT NULL,
   `updated_at` datetime NULL DEFAULT NULL,
   PRIMARY KEY (`id`) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 5 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_ci ROW_FORMAT = Dynamic;
+) ENGINE = InnoDB AUTO_INCREMENT = 15 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Records of mst_kasus
 -- ----------------------------
-INSERT INTO `mst_kasus` VALUES (1, 'NON INFEKSIUS', 'Kasus bedah non-infeksius / steril', 'aktif', NULL, NULL);
-INSERT INTO `mst_kasus` VALUES (2, 'INFEKSIUS', 'Kasus bedah infeksius', 'aktif', NULL, NULL);
-INSERT INTO `mst_kasus` VALUES (3, 'TBC', 'Kasus tuberkulosis', 'aktif', NULL, NULL);
-INSERT INTO `mst_kasus` VALUES (4, 'HEPATITIS / HIV', 'Kasus kewaspadaan khusus', 'aktif', NULL, NULL);
+INSERT INTO `mst_kasus` VALUES (5, 'NON INFEKSIUS', NULL, 'aktif', NULL, NULL);
+INSERT INTO `mst_kasus` VALUES (6, 'COVID19', NULL, 'aktif', NULL, NULL);
+INSERT INTO `mst_kasus` VALUES (7, 'HbSAg', NULL, 'aktif', NULL, NULL);
+INSERT INTO `mst_kasus` VALUES (8, 'TBC', NULL, 'aktif', NULL, NULL);
+INSERT INTO `mst_kasus` VALUES (9, 'TBC, TB on OAT 2 bulan', NULL, 'aktif', NULL, NULL);
+INSERT INTO `mst_kasus` VALUES (10, 'B20/HIV', NULL, 'aktif', NULL, NULL);
+INSERT INTO `mst_kasus` VALUES (11, 'Anti HCV positif', NULL, 'aktif', NULL, NULL);
+INSERT INTO `mst_kasus` VALUES (12, 'NON INFEKSIUS, TBC', NULL, 'aktif', NULL, NULL);
+INSERT INTO `mst_kasus` VALUES (13, 'TB. paru dan Hbsag positis', NULL, 'aktif', NULL, NULL);
+INSERT INTO `mst_kasus` VALUES (14, 'Hcv positip', NULL, 'aktif', NULL, NULL);
 
 -- ----------------------------
 -- Table structure for mst_programoperasi
@@ -238,7 +237,7 @@ CREATE TABLE `mst_programoperasi`  (
   `created_at` datetime NULL DEFAULT NULL,
   `updated_at` datetime NULL DEFAULT NULL,
   PRIMARY KEY (`id`) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 4 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_ci ROW_FORMAT = Dynamic;
+) ENGINE = InnoDB AUTO_INCREMENT = 4 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Records of mst_programoperasi
@@ -260,20 +259,42 @@ CREATE TABLE `mst_ruanganperawat`  (
   `created_at` datetime NULL DEFAULT NULL,
   `updated_at` datetime NULL DEFAULT NULL,
   PRIMARY KEY (`id`) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 10 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_ci ROW_FORMAT = Dynamic;
+) ENGINE = InnoDB AUTO_INCREMENT = 41 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Records of mst_ruanganperawat
 -- ----------------------------
-INSERT INTO `mst_ruanganperawat` VALUES (1, 'LAVENDER BAWAH', 'Gedung Lavender Lt. 1', NULL, 'aktif', NULL, NULL);
-INSERT INTO `mst_ruanganperawat` VALUES (2, 'CENDANA 1', 'Gedung Cendana Lt. 1', NULL, 'aktif', NULL, NULL);
-INSERT INTO `mst_ruanganperawat` VALUES (3, 'CENDANA 2', 'Gedung Cendana Lt. 2', NULL, 'aktif', NULL, NULL);
-INSERT INTO `mst_ruanganperawat` VALUES (4, 'ODC', 'Gedung Bedah Sentral Lt. 1', NULL, 'aktif', NULL, NULL);
-INSERT INTO `mst_ruanganperawat` VALUES (5, 'MAWAR', 'Gedung Mawar Lt. 1', NULL, 'aktif', NULL, NULL);
-INSERT INTO `mst_ruanganperawat` VALUES (6, 'DAHLIA', 'Gedung Dahlia Lt. 2', NULL, 'aktif', NULL, NULL);
-INSERT INTO `mst_ruanganperawat` VALUES (7, 'ROSELA', 'Gedung Rosela Lt. 3', NULL, 'aktif', NULL, NULL);
-INSERT INTO `mst_ruanganperawat` VALUES (8, 'ANGGREK', 'Gedung Anggrek Lt. 2', NULL, 'aktif', NULL, NULL);
-INSERT INTO `mst_ruanganperawat` VALUES (9, 'BOUGENVILLE', 'Gedung Bougenville Lt. 1', NULL, 'aktif', NULL, NULL);
+INSERT INTO `mst_ruanganperawat` VALUES (10, 'ISOLASI PIE', NULL, NULL, 'aktif', NULL, NULL);
+INSERT INTO `mst_ruanganperawat` VALUES (11, 'RI DEWADARU', NULL, NULL, 'aktif', NULL, NULL);
+INSERT INTO `mst_ruanganperawat` VALUES (12, 'RI FLAMBOYAN', '', '', 'nonaktif', NULL, '2026-11-05 01:13:40');
+INSERT INTO `mst_ruanganperawat` VALUES (13, 'RI LAVENDER ATAS PRIA', NULL, NULL, 'aktif', NULL, NULL);
+INSERT INTO `mst_ruanganperawat` VALUES (14, 'RI DAHLIA', NULL, NULL, 'aktif', NULL, NULL);
+INSERT INTO `mst_ruanganperawat` VALUES (15, 'RI CENDANA UNIT STROKE', NULL, NULL, 'aktif', NULL, NULL);
+INSERT INTO `mst_ruanganperawat` VALUES (16, 'RI DEWADARU LT.2', NULL, NULL, 'aktif', NULL, NULL);
+INSERT INTO `mst_ruanganperawat` VALUES (17, 'ODC', '', '', 'aktif', NULL, '2026-11-05 01:11:57');
+INSERT INTO `mst_ruanganperawat` VALUES (18, 'RI CENDANA 1', NULL, NULL, 'aktif', NULL, NULL);
+INSERT INTO `mst_ruanganperawat` VALUES (19, 'RI EDELWEIS ATAS', NULL, NULL, 'aktif', NULL, NULL);
+INSERT INTO `mst_ruanganperawat` VALUES (20, 'RI EDELWEIS BAWAH', NULL, NULL, 'aktif', NULL, NULL);
+INSERT INTO `mst_ruanganperawat` VALUES (21, 'RI CENDANA 2', NULL, NULL, 'aktif', NULL, NULL);
+INSERT INTO `mst_ruanganperawat` VALUES (22, 'RI CENDANA 3', NULL, NULL, 'aktif', NULL, NULL);
+INSERT INTO `mst_ruanganperawat` VALUES (23, 'RI LAVENDER ATAS WANITA', NULL, NULL, 'aktif', NULL, NULL);
+INSERT INTO `mst_ruanganperawat` VALUES (24, 'RI LAVENDER BAWAH PRIA', NULL, NULL, 'aktif', NULL, NULL);
+INSERT INTO `mst_ruanganperawat` VALUES (25, 'RI LAVENDER BAWAH WANITA', NULL, NULL, 'aktif', NULL, NULL);
+INSERT INTO `mst_ruanganperawat` VALUES (26, 'RI MELATI', NULL, NULL, 'nonaktif', NULL, NULL);
+INSERT INTO `mst_ruanganperawat` VALUES (27, 'RI MENUR', '', '', 'nonaktif', NULL, '2026-11-05 01:14:06');
+INSERT INTO `mst_ruanganperawat` VALUES (28, 'RI NUSA INDAH', '', '', 'nonaktif', NULL, '2026-11-05 01:13:55');
+INSERT INTO `mst_ruanganperawat` VALUES (29, 'RI TERATAI', NULL, NULL, 'nonaktif', NULL, NULL);
+INSERT INTO `mst_ruanganperawat` VALUES (30, 'RI WIJAYA KUSUMA ATAS', NULL, NULL, 'aktif', NULL, NULL);
+INSERT INTO `mst_ruanganperawat` VALUES (31, 'UNIT RAWAT JANTUNG', NULL, NULL, 'aktif', NULL, NULL);
+INSERT INTO `mst_ruanganperawat` VALUES (32, 'NISCALA 4', NULL, NULL, 'aktif', NULL, NULL);
+INSERT INTO `mst_ruanganperawat` VALUES (33, 'VK MAWAR', NULL, NULL, 'aktif', NULL, NULL);
+INSERT INTO `mst_ruanganperawat` VALUES (34, 'RI PUSPANIDRA', NULL, NULL, 'aktif', NULL, NULL);
+INSERT INTO `mst_ruanganperawat` VALUES (35, 'RI ROSELLA', NULL, NULL, 'aktif', NULL, NULL);
+INSERT INTO `mst_ruanganperawat` VALUES (36, 'RI WIJAYA KUSUMA BAWAH', NULL, NULL, 'aktif', NULL, NULL);
+INSERT INTO `mst_ruanganperawat` VALUES (37, 'NISCALA 5', NULL, NULL, 'aktif', NULL, NULL);
+INSERT INTO `mst_ruanganperawat` VALUES (38, 'RI LAVENDER ATAS', NULL, NULL, 'aktif', NULL, NULL);
+INSERT INTO `mst_ruanganperawat` VALUES (39, 'RI LAVENDER BAWAH', NULL, NULL, 'aktif', NULL, NULL);
+INSERT INTO `mst_ruanganperawat` VALUES (40, 'RI MAWAR', NULL, NULL, 'aktif', NULL, NULL);
 
 -- ----------------------------
 -- Table structure for users
@@ -291,13 +312,13 @@ CREATE TABLE `users`  (
   `updated_at` datetime NULL DEFAULT NULL,
   PRIMARY KEY (`id`) USING BTREE,
   UNIQUE INDEX `username`(`username` ASC) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 4 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_ci ROW_FORMAT = Dynamic;
+) ENGINE = InnoDB AUTO_INCREMENT = 4 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Records of users
 -- ----------------------------
-INSERT INTO `users` VALUES (1, 'admin', '$2y$10$3XntXU09prNsd2bxN2J/ZuaVr0BU713jpsBOru7B0G2cnvpuN1hd.', 'Administrator Bedah Sentral', 'admin', 'admin@rumahsakit.local', 1, '2026-11-03 20:36:48', '2026-11-03 20:36:48');
-INSERT INTO `users` VALUES (2, 'perawat', '$2y$10$obkcIRVSbhOBabgC3BiS6Ob5L2gad5ybInKqltJNj5DHvX7tK6zqG', 'Perawat Ruangan Bedah', 'user', 'perawat@rumahsakit.local', 1, '2026-11-03 20:36:48', '2026-11-03 20:36:48');
-INSERT INTO `users` VALUES (3, 'user', '$2y$10$BZtrpDIvzpSU4x9uUzZQ2.cdlL5wSDx58Rc8DodyMvdqK.MD6a/Gm', 'Petugas Pendaftaran OK', 'user', 'user@rumahsakit.local', 1, '2026-11-03 20:36:48', '2026-11-03 20:36:48');
+INSERT INTO `users` VALUES (1, 'admin', '$2y$10$3XntXU09prNsd2bxN2J/ZuaVr0BU713jpsBOru7B0G2cnvpuN1hd.', 'Super Administrator', 'admin', 'admin@rumahsakit.local', 1, '2026-11-03 20:36:48', '2026-11-05 01:17:46');
+INSERT INTO `users` VALUES (2, 'perawat', '$2y$10$obkcIRVSbhOBabgC3BiS6Ob5L2gad5ybInKqltJNj5DHvX7tK6zqG', 'Perawat Ruangan', 'user', 'perawat@rumahsakit.local', 1, '2026-11-03 20:36:48', '2026-11-05 01:17:00');
+INSERT INTO `users` VALUES (3, 'user', '$2y$10$BZtrpDIvzpSU4x9uUzZQ2.cdlL5wSDx58Rc8DodyMvdqK.MD6a/Gm', 'Administrator OK', 'user', 'user@rumahsakit.local', 1, '2026-11-03 20:36:48', '2026-11-05 01:17:12');
 
 SET FOREIGN_KEY_CHECKS = 1;
