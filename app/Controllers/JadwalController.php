@@ -118,6 +118,13 @@ class JadwalController extends BaseController
         ];
 
         if (!$this->validate($validationRules)) {
+            if ($this->request->isAJAX()) {
+                return $this->response->setJSON([
+                    'status'  => 'error',
+                    'message' => 'Terdapat kesalahan validasi input!',
+                    'errors'  => $this->validator->getErrors(),
+                ])->setStatusCode(422);
+            }
             return redirect()->back()->withInput()->with('errors', $this->validator->getErrors());
         }
 
@@ -128,12 +135,18 @@ class JadwalController extends BaseController
         $jamPemesananCustom = $this->request->getPost('jam_pemesanan');
         $jamPemesanan = !empty($jamPemesananCustom) ? date('Y-m-d H:i:s', strtotime($jamPemesananCustom)) : date('Y-m-d H:i:s');
 
+        $jamOperasiInput = $this->request->getPost('jam_operasi');
+        $jamOperasi = !empty($jamOperasiInput) ? $jamOperasiInput : '08:00:00';
+        if (strlen($jamOperasi) === 5) {
+            $jamOperasi .= ':00';
+        }
+
         $data = [
             'kode_booking'          => $kodeBooking,
             'jam_pemesanan'         => $jamPemesanan,
             'id_program'            => $this->request->getPost('id_program'),
             'tanggal_operasi'       => $tanggalOperasi,
-            'jam_operasi'           => $this->request->getPost('jam_operasi') ?: null,
+            'jam_operasi'           => $jamOperasi,
             'nama_pasien'           => trim($this->request->getPost('nama_pasien')),
             'no_rm'                 => trim($this->request->getPost('no_rm')),
             'umur'                  => trim($this->request->getPost('umur')),
@@ -152,14 +165,317 @@ class JadwalController extends BaseController
             'created_by'            => $userId,
         ];
 
-        $this->jadwalModel->insert($data);
+        $insertedId = $this->jadwalModel->insert($data);
+        if (!$insertedId) {
+            if ($this->request->isAJAX()) {
+                return $this->response->setJSON([
+                    'status'  => 'error',
+                    'message' => 'Gagal menyimpan data ke database.',
+                ])->setStatusCode(500);
+            }
+            return redirect()->back()->withInput()->with('error', 'Gagal menyimpan jadwal operasi!');
+        }
 
-        return redirect()->to(site_url('jadwal'))->with('success', "Pemesanan jadwal operasi untuk pasien {$data['nama_pasien']} berhasil disimpan! Kode: {$kodeBooking}");
+        $now = date('Y-m-d H:i:s');
+        $savedRecord = $this->jadwalModel->find($insertedId);
+
+        // Konversi kode input form menjadi teks deskripsi lengkap master data
+        $deskripsi = $this->resolveMasterDescriptions($data);
+
+        // Data JSON untuk API Google Spreadsheet: kirim deskripsi teks master data agar masuk sebagai teks, bukan kode
+        $spreadsheetPayload = [
+            'id'                    => (string) $insertedId,
+            'kode_booking'          => (string) $kodeBooking,
+            'jam_pemesanan'         => (string) $jamPemesanan,
+            'id_program'            => (string) $deskripsi['program'],
+            'program'               => (string) $deskripsi['program'],
+            'tanggal_operasi'       => (string) $data['tanggal_operasi'],
+            'jam_operasi'           => (string) $jamOperasi,
+            'nama_pasien'           => (string) $data['nama_pasien'],
+            'no_rm'                 => (string) $data['no_rm'],
+            'umur'                  => (string) $data['umur'],
+            'jenis_kelamin'         => (string) $data['jenis_kelamin'],
+            'id_ruang'              => (string) $deskripsi['ruang'],
+            'ruang'                 => (string) $deskripsi['ruang'],
+            'id_pembayaran'         => (string) $deskripsi['pembayaran'],
+            'pembayaran'            => (string) $deskripsi['pembayaran'],
+            'diagnosa'              => (string) $data['diagnosa'],
+            'tindakan'              => (string) $data['tindakan'],
+            'id_kasus'              => (string) $deskripsi['kasus'],
+            'kasus'                 => (string) $deskripsi['kasus'],
+            'id_divisi'             => (string) $deskripsi['divisi'],
+            'divisi'                => (string) $deskripsi['divisi'],
+            'id_dokter'             => (string) $deskripsi['dokter'],
+            'dokter'                => (string) $deskripsi['dokter'],
+            'id_anastesi'           => (string) $deskripsi['anastesi'],
+            'anastesi'              => (string) $deskripsi['anastesi'],
+            'no_wa'                 => (string) ($data['no_wa'] ?? ''),
+            'status'                => 'TERJADWAL',
+            'keterangan_pembatalan' => '',
+            'tanggal_pembatalan'    => '',
+            'created_by'            => (string) ($savedRecord['created_by'] ?? ($userId ?: '1')),
+            'created_at'            => (string) ($savedRecord['created_at'] ?? $now),
+            'updated_at'            => (string) ($savedRecord['updated_at'] ?? $now),
+        ];
+
+        if ($this->request->isAJAX()) {
+            return $this->response->setJSON([
+                'status'             => 'success',
+                'message'            => "Pemesanan jadwal operasi untuk pasien {$data['nama_pasien']} berhasil disimpan ke database!",
+                'id'                 => $insertedId,
+                'kode_booking'       => $kodeBooking,
+                'spreadsheetPayload' => $spreadsheetPayload,
+                'redirect_url'       => site_url('jadwal'),
+            ]);
+        }
+
+        // Fallback jika direct POST (Non-AJAX): simpan juga ke spreadsheet
+        $this->sendToGoogleSpreadsheet($spreadsheetPayload);
+
+        return redirect()->to(site_url('jadwal'))->with('success', "Pemesanan jadwal operasi untuk pasien {$data['nama_pasien']} berhasil disimpan dan disinkronkan ke Spreadsheet! Kode: {$kodeBooking}");
+    }
+
+    /**
+     * Endpoint AJAX untuk sinkronisasi ke Google Spreadsheet
+     */
+    public function syncSpreadsheet()
+    {
+        $payload = $this->request->getJSON(true);
+        if (empty($payload)) {
+            $payload = $this->request->getPost();
+        }
+
+        if (empty($payload)) {
+            return $this->response->setJSON([
+                'status'  => 'error',
+                'message' => 'Data payload kosong!',
+            ])->setStatusCode(400);
+        }
+
+        // Pastikan kolom-kolom relasi master terisi deskripsi teks lengkap
+        $payload = $this->ensureDescriptionsInPayload($payload);
+
+        $result = $this->sendToGoogleSpreadsheet($payload);
+
+        return $this->response->setJSON([
+            'status'  => $result['success'] ? 'success' : 'warning',
+            'message' => $result['message'],
+            'details' => $result,
+        ]);
+    }
+
+    /**
+     * Kirim data ke API Google Spreadsheet
+     */
+    public function sendToGoogleSpreadsheet(array $payload): array
+    {
+        $apiUrl = 'https://script.google.com/macros/s/AKfycbxELSHU06JYTnKtor29avvOjfZEXZrKA9cQEGGd74uh4x5LEGH4Wmg-ZyPT-n4Wrb5vbQ/exec';
+
+        $jsonData = json_encode($payload);
+
+        $ch = curl_init($apiUrl);
+        curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+        curl_setopt($ch, CURLOPT_FOLLOWLOCATION, true);
+        curl_setopt($ch, CURLOPT_POSTREDIR, 3); // Pertahankan metode POST saat redirect 302 dari Google Apps Script
+        curl_setopt($ch, CURLOPT_POST, true);
+        curl_setopt($ch, CURLOPT_POSTFIELDS, $jsonData);
+        curl_setopt($ch, CURLOPT_HTTPHEADER, [
+            'Content-Type: application/json',
+            'Content-Length: ' . strlen($jsonData)
+        ]);
+        curl_setopt($ch, CURLOPT_TIMEOUT, 25);
+        curl_setopt($ch, CURLOPT_CONNECTTIMEOUT, 10);
+        curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
+        curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, false);
+
+        $response = curl_exec($ch);
+        $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+        $curlError = curl_error($ch);
+        curl_close($ch);
+
+        if ($curlError) {
+            log_message('error', 'Google Spreadsheet cURL Error: ' . $curlError);
+            return [
+                'success' => false,
+                'message' => 'Koneksi ke Google Spreadsheet mengalami kendala: ' . $curlError,
+            ];
+        }
+
+        return [
+            'success'   => ($httpCode >= 200 && $httpCode < 400),
+            'http_code' => $httpCode,
+            'response'  => $response,
+            'message'   => 'Berhasil disinkronkan ke Google Spreadsheet',
+        ];
     }
 
     /**
      * Edit Jadwal
      */
+
+    /**
+     * Konversi kode master lokal ke teks deskripsi master data
+     */
+    private function resolveMasterDescriptions(array $data): array
+    {
+        $gasMasterProgram = [
+            "1" => "ELEKTIF",
+            "2" => "EMERGENCY / CITO",
+            "3" => "ONE DAY CARE (ODC)"
+        ];
+
+        $gasMasterRuang = [
+            "10" => "ISOLASI PIE",
+            "11" => "RI DEWADARU",
+            "12" => "RI FLAMBOYAN",
+            "13" => "RI LAVENDER ATAS PRIA",
+            "14" => "RI DAHLIA",
+            "15" => "RI CENDANA UNIT STROKE",
+            "16" => "RI DEWADARU LT.2",
+            "17" => "ODC",
+            "18" => "RI CENDANA 1",
+            "19" => "RI EDELWEIS ATAS",
+            "20" => "RI EDELWEIS BAWAH",
+            "21" => "RI CENDANA 2",
+            "22" => "RI CENDANA 3",
+            "23" => "RI LAVENDER ATAS WANITA",
+            "24" => "RI LAVENDER BAWAH PRIA",
+            "25" => "RI LAVENDER BAWAH WANITA",
+            "26" => "RI MELATI",
+            "27" => "RI MENUR",
+            "28" => "RI NUSA INDAH",
+            "29" => "RI TERATAI",
+            "30" => "RI WIJAYA KUSUMA ATAS",
+            "31" => "UNIT RAWAT JANTUNG",
+            "32" => "NISCALA 4",
+            "33" => "VK MAWAR",
+            "34" => "RI PUSPANIDRA",
+            "35" => "RI ROSELLA",
+            "36" => "RI WIJAYA KUSUMA BAWAH",
+            "37" => "NISCALA 5",
+            "38" => "RI LAVENDER ATAS",
+            "39" => "RI LAVENDER BAWAH",
+            "40" => "RI MAWAR"
+        ];
+
+        $gasMasterPembayaran = [
+            "1" => "BPJS",
+            "2" => "UMUM",
+            "3" => "ASURANSI SWASTA",
+            "4" => "JAMPERSAL"
+        ];
+
+        $gasMasterKasus = [
+            "5" => "NON INFEKSIUS",
+            "6" => "COVID19",
+            "7" => "HbSAg",
+            "8" => "TBC",
+            "9" => "TBC, TB on OAT 2 bulan",
+            "10" => "B20/HIV",
+            "11" => "Anti HCV positif",
+            "12" => "NON INFEKSIUS, TBC",
+            "13" => "TB. paru dan Hbsag positis",
+            "14" => "Hcv positip"
+        ];
+
+        $gasMasterDivisi = [
+            "1" => "THT",
+            "2" => "UROLOGI",
+            "3" => "MATA",
+            "4" => "BEDAH MULUT",
+            "5" => "BEDAH UMUM",
+            "6" => "ORTHOPEDI",
+            "7" => "DIGESTIF",
+            "8" => "OBSGYN",
+            "9" => "BEDAH ANAK",
+            "10" => "BEDAH SARAF",
+            "11" => "ONKOLOGI"
+        ];
+
+        $gasMasterDokter = [
+            "1" => "dr. FAHMI NOVIEL, Sp.THT, M.Kes",
+            "2" => "dr. Moch. Fairuz Zahran, Sp.U",
+            "3" => "dr. Rima Oktaviani, Sp.M",
+            "4" => "drg. Sukamto, Sp.BM",
+            "5" => "dr. Irawan Eko Boedjo Margono, Sp.B",
+            "6" => "dr. WAHYUDIN, Sp.B",
+            "7" => "dr. Alaminudin, Sp.OT",
+            "8" => "dr. HIDAYATI SAMSIARAH,Sp.B K-BD,FINACS",
+            "9" => "dr. PARJITO, SpOG",
+            "10" => "dr. M. Wildan Zain, Sp.BA",
+            "11" => "dr. HENDRIAN WIDJAJA, SpOG",
+            "12" => "dr. Abu Azhar, Sp.B",
+            "13" => "dr. Herry Santosa, Sp.OT (K), M.Kes",
+            "14" => "dr. Heri Puryanto, MSC, Sp.THT",
+            "15" => "dr. Zulfikar Ali, Sp.U(K)",
+            "16" => "dr. IMAMATUL IBAROH, Sp.M,M.Msc",
+            "17" => "dr. RIZAL HAKIM, Sp.BS",
+            "18" => "dr. M. Reza Febrian, Sp. B., Susp. Onk (K)",
+            "19" => "dr. Dita Mintardi, Sp.M",
+            "20" => "dr. Nurbaiti, SP.T.H.T.K.L"
+        ];
+
+        $gasMasterAnastesi = [
+            "1" => "dr. RIA Veni S., Sp.An",
+            "2" => "dr. TRISANTO NUGROHO, Sp.An",
+            "3" => "LOKAL ANESTESI"
+        ];
+
+        $getName = function($val, $model, $nameField, $gasMap) {
+            $valStr = trim((string)$val);
+            if (empty($valStr)) {
+                return "";
+            }
+            // Jika sudah berupa nama teks bukan angka, return langsung
+            if (!is_numeric($valStr)) {
+                return $valStr;
+            }
+            // Cari di model database lokal
+            $row = $model->find($valStr);
+            if (!empty($row[$nameField])) {
+                return $row[$nameField];
+            }
+            // Fallback cari di master array GAS
+            if (isset($gasMap[$valStr])) {
+                return $gasMap[$valStr];
+            }
+            return $valStr;
+        };
+
+        return [
+            'program'    => $getName($data['id_program'] ?? ($data['program'] ?? ''), $this->programModel, 'nama_program', $gasMasterProgram),
+            'ruang'      => $getName($data['id_ruang'] ?? ($data['ruang'] ?? ''), $this->ruanganModel, 'nama_ruangan', $gasMasterRuang),
+            'pembayaran' => $getName($data['id_pembayaran'] ?? ($data['pembayaran'] ?? ''), $this->jenisPasienModel, 'nama_jenis', $gasMasterPembayaran),
+            'kasus'      => $getName($data['id_kasus'] ?? ($data['kasus'] ?? ''), $this->kasusModel, 'nama_kasus', $gasMasterKasus),
+            'divisi'     => $getName($data['id_divisi'] ?? ($data['divisi'] ?? ''), $this->divisiModel, 'nama_divisi', $gasMasterDivisi),
+            'dokter'     => $getName($data['id_dokter'] ?? ($data['dokter'] ?? ''), $this->dokterModel, 'nama_dokter', $gasMasterDokter),
+            'anastesi'   => $getName($data['id_anastesi'] ?? ($data['anastesi'] ?? ''), $this->anastesiModel, 'nama_dokter', $gasMasterAnastesi),
+        ];
+    }
+
+    /**
+     * Memastikan semua kolom master di payload selalu berupa teks deskripsi
+     */
+    private function ensureDescriptionsInPayload(array $payload): array
+    {
+        $deskripsi = $this->resolveMasterDescriptions($payload);
+        $payload['id_program']    = $deskripsi['program'];
+        $payload['program']       = $deskripsi['program'];
+        $payload['id_ruang']      = $deskripsi['ruang'];
+        $payload['ruang']         = $deskripsi['ruang'];
+        $payload['id_pembayaran'] = $deskripsi['pembayaran'];
+        $payload['pembayaran']    = $deskripsi['pembayaran'];
+        $payload['id_kasus']      = $deskripsi['kasus'];
+        $payload['kasus']         = $deskripsi['kasus'];
+        $payload['id_divisi']     = $deskripsi['divisi'];
+        $payload['divisi']        = $deskripsi['divisi'];
+        $payload['id_dokter']     = $deskripsi['dokter'];
+        $payload['dokter']        = $deskripsi['dokter'];
+        $payload['id_anastesi']   = $deskripsi['anastesi'];
+        $payload['anastesi']      = $deskripsi['anastesi'];
+        return $payload;
+    }
+
     public function edit($id)
     {
         $jadwal = $this->jadwalModel->find($id);

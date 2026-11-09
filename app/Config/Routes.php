@@ -24,6 +24,7 @@ $routes->group('', ['filter' => 'auth'], static function ($routes) {
     $routes->get('jadwal', 'JadwalController::index');
     $routes->get('jadwal/create', 'JadwalController::create');
     $routes->post('jadwal/store', 'JadwalController::store');
+    $routes->post('jadwal/sync-spreadsheet', 'JadwalController::syncSpreadsheet');
     $routes->get('jadwal/edit/(:num)', 'JadwalController::edit/$1');
     $routes->post('jadwal/update/(:num)', 'JadwalController::update/$1');
     $routes->get('jadwal/detail/(:num)', 'JadwalController::detail/$1');

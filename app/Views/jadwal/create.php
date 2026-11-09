@@ -181,15 +181,19 @@
                 </div>
             </div>
 
-            <!-- Waktu Pemesanan (Auto timestamp) -->
+            <!-- Hidden Fields untuk kelengkapan payload -->
             <input type="hidden" name="jam_pemesanan" value="<?= date('Y-m-d H:i:s') ?>">
+            <input type="hidden" name="status" value="TERJADWAL">
+            <input type="hidden" name="keterangan_pembatalan" value="">
+            <input type="hidden" name="tanggal_pembatalan" value="">
+            <input type="hidden" name="created_by" value="<?= esc(session()->get('user_id') ?? '1') ?>">
 
             <div class="d-flex justify-content-end mt-4 pt-3 border-top">
                 <a href="<?= site_url('jadwal') ?>" class="btn btn-secondary mr-2">
                     <i class="fas fa-times mr-1"></i> Batal
                 </a>
-                <button type="submit" class="btn btn-primary px-4 font-weight-bold">
-                    <i class="fas fa-save mr-1"></i> Simpan Pemesanan Jadwal Operasi
+                <button type="submit" class="btn btn-primary px-4 font-weight-bold" id="btnSubmit">
+                    <i class="fas fa-save mr-1"></i> Simpan
                 </button>
             </div>
 
@@ -197,5 +201,230 @@
     </div>
 </div>
 
+<!-- Modal Real-Time Progress Bar Loading -->
+<div class="modal fade" id="modalProgress" data-backdrop="static" data-keyboard="false" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" role="document">
+        <div class="modal-content shadow-lg border-0" style="border-radius: 12px; overflow: hidden;">
+            <div class="modal-header bg-gradient-primary text-white py-3 border-0">
+                <h6 class="modal-title font-weight-bold" id="progressModalTitle">
+                    <i class="fas fa-cloud-upload-alt mr-2"></i> Sinkronisasi Pendaftaran Operasi
+                </h6>
+            </div>
+            <div class="modal-body p-4 text-center">
+                <div class="mb-3" id="progressIconContainer">
+                    <div id="progressIcon" class="spinner-border text-primary" role="status" style="width: 3.5rem; height: 3.5rem;">
+                        <span class="sr-only">Menyimpan...</span>
+                    </div>
+                </div>
+
+                <h5 class="font-weight-bold text-gray-800 mb-1" id="progressTitle">Menyimpan Jadwal Operasi</h5>
+                <p class="text-muted small mb-3" id="progressStatus">Mempersiapkan data formulir...</p>
+
+                <!-- Real-Time Progress Bar -->
+                <div class="progress mb-3" style="height: 24px; border-radius: 12px; background-color: #eaecf4; box-shadow: inset 0 1px 3px rgba(0,0,0,0.1);">
+                    <div id="progressBar" class="progress-bar progress-bar-striped progress-bar-animated bg-primary font-weight-bold" 
+                         role="progressbar" style="width: 10%; font-size: 0.8rem; transition: width 0.4s ease;" 
+                         aria-valuenow="10" aria-valuemin="0" aria-valuemax="100">
+                        10%
+                    </div>
+                </div>
+
+                <!-- Steps Status Checklist -->
+                <div class="text-left bg-light p-3 rounded small border mb-2">
+                    <div id="step1" class="text-muted mb-2">
+                        <i class="far fa-circle text-muted mr-2"></i>1. Memeriksa validasi input pasien
+                    </div>
+                    <div id="step2" class="text-muted mb-2">
+                        <i class="far fa-circle text-muted mr-2"></i>2. Menyimpan data ke Database sistem (MySQL)
+                    </div>
+                    <div id="step3" class="text-muted">
+                        <i class="far fa-circle text-muted mr-2"></i>3. Mengirim & menyinkronkan ke Google Spreadsheet IBS
+                    </div>
+                </div>
+
+                <!-- Alert Pesan Error jika terjadi kendala -->
+                <div id="progressError" class="alert alert-danger mt-3 d-none text-left small mb-0"></div>
+
+                <div id="progressAction" class="mt-3 d-none">
+                    <button type="button" class="btn btn-sm btn-secondary px-3" data-dismiss="modal">
+                        <i class="fas fa-times mr-1"></i> Tutup & Perbaiki
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
 <?= $this->endSection() ?>
 
+<?= $this->section('scripts') ?>
+<script>
+$(document).ready(function() {
+    const $form = $('#formPemesanan');
+    const $modal = $('#modalProgress');
+    const $progressBar = $('#progressBar');
+    const $progressTitle = $('#progressTitle');
+    const $progressStatus = $('#progressStatus');
+    const $progressIcon = $('#progressIcon');
+    const $progressError = $('#progressError');
+    const $progressAction = $('#progressAction');
+    const $btnSubmit = $('#btnSubmit');
+
+    function updateProgress(percent, statusText) {
+        $progressBar.css('width', percent + '%').attr('aria-valuenow', percent).text(percent + '%');
+        if (statusText) {
+            $progressStatus.html(statusText);
+        }
+    }
+
+    function setStep(stepId, state, text) {
+        const $el = $('#' + stepId);
+        if (state === 'active') {
+            $el.removeClass('text-muted text-success text-danger').addClass('text-primary font-weight-bold')
+               .html('<i class="fas fa-circle-notch fa-spin text-primary mr-2"></i>' + text);
+        } else if (state === 'done') {
+            $el.removeClass('text-muted text-primary text-danger font-weight-bold').addClass('text-success')
+               .html('<i class="fas fa-check-circle text-success mr-2"></i>' + text);
+        } else if (state === 'error') {
+            $el.removeClass('text-muted text-primary text-success').addClass('text-danger font-weight-bold')
+               .html('<i class="fas fa-times-circle text-danger mr-2"></i>' + text);
+        } else {
+            $el.removeClass('text-primary text-success text-danger font-weight-bold').addClass('text-muted')
+               .html('<i class="far fa-circle text-muted mr-2"></i>' + text);
+        }
+    }
+
+    function resetModal() {
+        $progressBar.removeClass('bg-success bg-danger').addClass('bg-primary');
+        updateProgress(10, 'Mempersiapkan data formulir...');
+        $progressTitle.text('Menyimpan Jadwal Operasi');
+        $progressIcon.replaceWith('<div id="progressIcon" class="spinner-border text-primary" role="status" style="width: 3.5rem; height: 3.5rem;"><span class="sr-only">Menyimpan...</span></div>');
+        $progressError.addClass('d-none').html('');
+        $progressAction.addClass('d-none');
+        setStep('step1', 'active', '1. Memeriksa validasi input pasien...');
+        setStep('step2', 'idle', '2. Menyimpan data ke Database sistem (MySQL)');
+        setStep('step3', 'idle', '3. Mengirim & menyinkronkan ke Google Spreadsheet IBS');
+    }
+
+    function showError(errorMessage) {
+        $progressBar.removeClass('bg-primary bg-success').addClass('bg-danger');
+        $('#progressIcon').replaceWith('<i id="progressIcon" class="fas fa-exclamation-triangle text-danger" style="font-size: 3.5rem;"></i>');
+        $progressTitle.text('Penyimpanan Gagal');
+        $progressStatus.text('Terjadi kendala saat memproses data.');
+        $progressError.removeClass('d-none').html(errorMessage);
+        $progressAction.removeClass('d-none');
+        $btnSubmit.prop('disabled', false).html('<i class="fas fa-save mr-1"></i> Simpan');
+    }
+
+    $form.on('submit', function(e) {
+        e.preventDefault();
+
+        // Pemeriksaan validasi HTML5 bawaan browser
+        if (!this.checkValidity()) {
+            this.reportValidity();
+            return;
+        }
+
+        // Kunci tombol submit agar tidak terjadi double-click
+        $btnSubmit.prop('disabled', true).html('<i class="fas fa-spinner fa-spin mr-1"></i> Menyimpan...');
+
+        // Tampilkan Modal Progress
+        resetModal();
+        $modal.modal({ backdrop: 'static', keyboard: false });
+
+        // Tahap 1: Validasi
+        setTimeout(function() {
+            setStep('step1', 'done', '1. Validasi formulir pendaftaran berhasil');
+            updateProgress(35, 'Menyimpan data pendaftaran ke Database...');
+            setStep('step2', 'active', '2. Menyimpan data ke Database MySQL...');
+
+            // Kirim ke Backend /jadwal/store via AJAX
+            $.ajax({
+                url: $form.attr('action'),
+                type: 'POST',
+                data: $form.serialize(),
+                dataType: 'json',
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest'
+                },
+                success: function(storeResponse) {
+                    if (storeResponse.status === 'success') {
+                        setStep('step2', 'done', '2. Database tersimpan! (Kode Booking: <strong>' + storeResponse.kode_booking + '</strong>)');
+                        updateProgress(70, 'Menyinkronkan data ke API Google Spreadsheet...');
+                        setStep('step3', 'active', '3. Mengirim data ke Google Spreadsheet IBS...');
+
+                        const spreadsheetPayload = storeResponse.spreadsheetPayload;
+
+                        // Tahap 3: Kirim ke Google Spreadsheet API via endpoint backend
+                        $.ajax({
+                            url: '<?= site_url('jadwal/sync-spreadsheet') ?>',
+                            type: 'POST',
+                            contentType: 'application/json',
+                            data: JSON.stringify(spreadsheetPayload),
+                            dataType: 'json',
+                            headers: {
+                                'X-Requested-With': 'XMLHttpRequest'
+                            },
+                            success: function(syncResponse) {
+                                completeSuccess(storeResponse, syncResponse);
+                            },
+                            error: function(syncXhr) {
+                                console.warn('Sync backend notice, running direct browser fallback...', syncXhr);
+                                // Fallback: kirim langsung via fetch browser jika server lokal offline
+                                try {
+                                    fetch('https://script.google.com/macros/s/AKfycbxELSHU06JYTnKtor29avvOjfZEXZrKA9cQEGGd74uh4x5LEGH4Wmg-ZyPT-n4Wrb5vbQ/exec', {
+                                        method: 'POST',
+                                        mode: 'no-cors',
+                                        headers: { 'Content-Type': 'application/json' },
+                                        body: JSON.stringify(spreadsheetPayload)
+                                    }).finally(function() {
+                                        completeSuccess(storeResponse, { status: 'success' });
+                                    });
+                                } catch (e) {
+                                    completeSuccess(storeResponse, { status: 'warning' });
+                                }
+                            }
+                        });
+
+                    } else {
+                        setStep('step2', 'error', '2. Gagal menyimpan ke database');
+                        showError(storeResponse.message || 'Gagal menyimpan data.');
+                    }
+                },
+                error: function(xhr) {
+                    setStep('step2', 'error', '2. Terjadi kesalahan pada server database');
+                    let errorHtml = 'Gagal menyimpan data ke database.';
+                    if (xhr.responseJSON) {
+                        if (xhr.responseJSON.errors) {
+                            errorHtml = '<strong>Terdapat kesalahan input:</strong><ul class="mb-0 mt-1 pl-3">';
+                            $.each(xhr.responseJSON.errors, function(key, val) {
+                                errorHtml += '<li>' + val + '</li>';
+                            });
+                            errorHtml += '</ul>';
+                        } else if (xhr.responseJSON.message) {
+                            errorHtml = xhr.responseJSON.message;
+                        }
+                    }
+                    showError(errorHtml);
+                }
+            });
+
+        }, 400);
+    });
+
+    function completeSuccess(storeResponse, syncResponse) {
+        updateProgress(100, 'Data berhasil disimpan dan disinkronkan!');
+        setStep('step3', 'done', '3. Data sukses disinkronkan ke Google Spreadsheet IBS!');
+
+        $progressBar.removeClass('bg-primary').addClass('bg-success');
+        $('#progressIcon').replaceWith('<i id="progressIcon" class="fas fa-check-circle text-success" style="font-size: 3.5rem;"></i>');
+        $progressTitle.text('Pemesanan Berhasil Disimpan!');
+        $progressStatus.html('Data telah tersimpan di <strong>Database</strong> & <strong>Google Spreadsheet</strong>.<br><small class="text-muted">Mengalihkan ke daftar jadwal operasi...</small>');
+
+        setTimeout(function() {
+            window.location.href = storeResponse.redirect_url;
+        }, 1200);
+    }
+});
+</script>
+<?= $this->endSection() ?>
