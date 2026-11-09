@@ -302,7 +302,7 @@ $(document).ready(function() {
         $progressError.addClass('d-none').html('');
         $progressAction.addClass('d-none');
         setStep('step1', 'active', '1. Memeriksa validasi input pasien...');
-        setStep('step2', 'idle', '2. Menyimpan data ke Database sistem (MySQL)');
+        setStep('step2', 'idle', '2. Menyimpan data ke Database sistem');
         setStep('step3', 'idle', '3. Mengirim & menyinkronkan ke Google Spreadsheet IBS');
     }
 
