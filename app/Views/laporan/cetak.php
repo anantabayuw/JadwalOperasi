@@ -94,9 +94,9 @@
 </div>
 
 <div class="header">
-    <h2>RUMAH SAKIT UMUM DAERAH</h2>
+    <h2>RUMAH SAKIT UMUM DAERAH KARDINAH KOTA TEGAL</h2>
     <h3>INSTALASI BEDAH SENTRAL (IBS)</h3>
-    <p>Gedung Kamar Bedah Sentral | Telepon: (021) 1234567 | Fax: (021) 1234568</p>
+    
 </div>
 
 <div class="title">LAPORAN JADWAL OPERASI & REKAPITULASI TINDAKAN</div>
@@ -168,7 +168,7 @@
             Mengetahui,<br>
             <strong>Kepala Instalasi Bedah Sentral (IBS)</strong>
             <div class="space"></div>
-            ( <strong>dr. Moch. Fairuz Zahran, Sp.U</strong> )<br>
+            ( <strong>-</strong> )<br>
             NIP. 19780512 200501 1 003
         </td>
         <td>
