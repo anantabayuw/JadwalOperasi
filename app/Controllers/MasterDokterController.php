@@ -19,11 +19,30 @@ class MasterDokterController extends BaseController
 
     public function index()
     {
+        // Ambil data dokter langsung dari PostgreSQL SIMRS dengan query:
+        // SELECT * FROM mst_pegawai WHERE TRIM(profesi_id) = '02' AND active_st = '1' AND gelar_depan = 'dr'
+        $dokters = $this->dokterModel->getDokterFromPostgres();
+
+        // Jika data dari PostgreSQL berhasil diambil, otomatis sinkronkan ke MySQL
+        if (!empty($dokters)) {
+            $this->dokterModel->syncFromSIMRS();
+        }
+
         return view('master/dokter/index', [
-            'title'   => 'Master Dokter Operator / DPJP Bedah',
-            'dokters' => $this->dokterModel->getDokterWithDivisi(),
-            'divisis' => $this->divisiModel->where('status', 'aktif')->findAll(),
+            'title'      => 'Master Dokter Operator / DPJP Bedah',
+            'dokters'    => $dokters,
+            'totalSimrs' => count($dokters),
+            'divisis'    => $this->divisiModel->where('status', 'aktif')->findAll(),
         ]);
+    }
+
+    /**
+     * Trigger manual sinkronisasi data dokter dari PostgreSQL SIMRS ke MySQL
+     */
+    public function sync()
+    {
+        $total = $this->dokterModel->syncFromSIMRS();
+        return redirect()->to(site_url('master/dokter'))->with('success', "Berhasil menyinkronkan {$total} data dokter dari PostgreSQL SIMRS ke sistem lokal!");
     }
 
     public function store()
@@ -79,4 +98,3 @@ class MasterDokterController extends BaseController
         return redirect()->to(site_url('master/dokter'))->with('success', 'Data dokter DPJP bedah berhasil dihapus!');
     }
 }
-

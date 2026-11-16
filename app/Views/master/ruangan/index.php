@@ -4,50 +4,74 @@
 
 <div class="d-sm-flex align-items-center justify-content-between mb-4">
     <div>
-        <h1 class="h3 mb-0 text-gray-800 font-weight-bold">Master Ruangan Perawat</h1>
-        <p class="text-muted small mb-0">Kelola master ruangan asal pasien (Tabel: <code>mst_ruanganperawat</code> - Contoh: Cendana 1, Mawar, Dahlia, Rosela, dll.)</p>
+        <h1 class="h3 mb-0 text-gray-800 font-weight-bold">Master Ruangan & Poliklinik Pasien</h1>
+        <p class="text-muted small mb-0">
+            Sumber data: <strong>PostgreSQL SIMRS</strong> (Tabel: <code>mst_lokasi</code> &bull; Query: <code>lokasi_parent IN ('01', '02') AND active_st = '1'</code>)
+        </p>
     </div>
-    <button type="button" class="btn btn-sm btn-primary shadow-sm" data-toggle="modal" data-target="#modalTambah">
-        <i class="fas fa-plus fa-sm text-white-50 mr-1"></i> Tambah Ruangan Perawat
-    </button>
+    <div>
+        <a href="<?= site_url('master/ruangan/sync') ?>" class="btn btn-sm btn-success shadow-sm">
+            <i class="fas fa-sync-alt fa-sm mr-1"></i> Sinkronkan Data SIMRS
+        </a>
+    </div>
 </div>
 
 <div class="card shadow-sm mb-4">
-    <div class="card-header py-3 bg-white border-bottom">
-        <h6 class="m-0 font-weight-bold text-primary"><i class="fas fa-door-open mr-1"></i> Daftar Ruangan Perawat</h6>
+    <div class="card-header py-3 bg-white border-bottom d-flex align-items-center justify-content-between">
+        <h6 class="m-0 font-weight-bold text-primary">
+            <i class="fas fa-door-open mr-1"></i> Daftar Ruangan & Poliklinik (Total: <?= count($ruangans) ?> Ruangan)
+        </h6>
+        <span class="badge badge-success px-2 py-1">
+            <i class="fas fa-check-circle mr-1"></i> PostgreSQL SIMRS Connected
+        </span>
     </div>
     <div class="card-body">
         <div class="table-responsive">
             <table class="table table-bordered table-hover datatable" width="100%" cellspacing="0">
                 <thead class="thead-light">
                     <tr>
-                        <th width="5%">No</th>
-                        <th>Nama Ruangan</th>
-                        <th>Gedung / Lantai</th>
-                        <th>Keterangan</th>
-                        <th width="10%">Status</th>
-                        <th width="15%" class="text-center">Aksi</th>
+                        <th width="4%" class="text-center">No</th>
+                        <th width="12%">Kode Lokasi</th>
+                        <th>Nama Ruangan / Poliklinik</th>
+                        <th width="22%">Kategori / Pelayanan</th>
+                        <th width="20%">Ext ID / Kode BPJS</th>
+                        <th width="8%" class="text-center">Status</th>
                     </tr>
                 </thead>
                 <tbody>
                     <?php $no = 1; foreach ($ruangans as $row): ?>
                     <tr>
                         <td class="text-center"><?= $no++ ?></td>
-                        <td><strong><?= esc($row['nama_ruangan']) ?></strong></td>
-                        <td><?= esc($row['gedung_lantai'] ?: '-') ?></td>
-                        <td><?= esc($row['keterangan'] ?: '-') ?></td>
-                        <td class="text-center">
-                            <span class="badge badge-<?= ($row['status'] === 'aktif') ? 'success' : 'secondary' ?>">
-                                <?= strtoupper(esc($row['status'])) ?>
-                            </span>
+                        <td>
+                            <code class="text-dark font-weight-bold"><?= esc($row['lokasi_id']) ?></code>
+                        </td>
+                        <td>
+                            <strong><?= esc($row['lokasi_nm']) ?></strong>
+                        </td>
+                        <td>
+                            <?php if ($row['lokasi_parent'] === '02'): ?>
+                                <span class="badge badge-primary px-2 py-1"><i class="fas fa-bed mr-1"></i> Rawat Inap</span>
+                            <?php else: ?>
+                                <span class="badge badge-info px-2 py-1"><i class="fas fa-stethoscope mr-1"></i> Rawat Jalan / Poli</span>
+                            <?php endif; ?>
+                        </td>
+                        <td>
+                            <?php if (!empty($row['external_id'])): ?>
+                                <span class="small text-dark font-weight-bold">Ext: <?= esc($row['external_id']) ?></span>
+                            <?php endif; ?>
+                            <?php if (!empty($row['bpjs_nm'])): ?>
+                                <span class="badge badge-light border text-muted ml-1"><?= esc($row['bpjs_nm']) ?></span>
+                            <?php endif; ?>
+                            <?php if (empty($row['external_id']) && empty($row['bpjs_nm'])): ?>
+                                <span class="text-muted">-</span>
+                            <?php endif; ?>
                         </td>
                         <td class="text-center">
-                            <button type="button" class="btn btn-sm btn-info" onclick='editRuangan(<?= json_encode($row) ?>)'>
-                                <i class="fas fa-edit"></i> Edit
-                            </button>
-                            <button type="button" class="btn btn-sm btn-danger" onclick="confirmDelete('<?= site_url('master/ruangan/delete/' . $row['id']) ?>')">
-                                <i class="fas fa-trash"></i>
-                            </button>
+                            <?php if ($row['active_st'] == '1'): ?>
+                                <span class="badge badge-success px-2 py-1">AKTIF</span>
+                            <?php else: ?>
+                                <span class="badge badge-secondary px-2 py-1">NONAKTIF</span>
+                            <?php endif; ?>
                         </td>
                     </tr>
                     <?php endforeach; ?>
@@ -57,98 +81,4 @@
     </div>
 </div>
 
-<!-- Modal Tambah -->
-<div class="modal fade" id="modalTambah" tabindex="-1" role="dialog" aria-hidden="true">
-    <div class="modal-dialog" role="document">
-        <div class="modal-content">
-            <form action="<?= site_url('master/ruangan/store') ?>" method="POST">
-                <?= csrf_field() ?>
-                <div class="modal-header bg-primary text-white">
-                    <h5 class="modal-title font-weight-bold"><i class="fas fa-plus-circle mr-1"></i> Tambah Ruangan Perawat</h5>
-                    <button type="button" class="close text-white" data-dismiss="modal"><span>&times;</span></button>
-                </div>
-                <div class="modal-body">
-                    <div class="form-group">
-                        <label class="font-weight-bold">Nama Ruangan <span class="text-danger">*</span></label>
-                        <input type="text" name="nama_ruangan" class="form-control" placeholder="Contoh: Cendana 1 / Dahlia / ODC" required>
-                    </div>
-                    <div class="form-group">
-                        <label class="font-weight-bold">Gedung / Lantai</label>
-                        <input type="text" name="gedung_lantai" class="form-control" placeholder="Contoh: Gedung Rawat Inap Lt. 2">
-                    </div>
-                    <div class="form-group">
-                        <label class="font-weight-bold">Keterangan</label>
-                        <textarea name="keterangan" class="form-control" rows="2"></textarea>
-                    </div>
-                    <div class="form-group">
-                        <label class="font-weight-bold">Status</label>
-                        <select name="status" class="form-control">
-                            <option value="aktif">Aktif</option>
-                            <option value="nonaktif">Nonaktif</option>
-                        </select>
-                    </div>
-                </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Batal</button>
-                    <button type="submit" class="btn btn-primary font-weight-bold">Simpan</button>
-                </div>
-            </form>
-        </div>
-    </div>
-</div>
-
-<!-- Modal Edit -->
-<div class="modal fade" id="modalEdit" tabindex="-1" role="dialog" aria-hidden="true">
-    <div class="modal-dialog" role="document">
-        <div class="modal-content">
-            <form id="formEdit" action="" method="POST">
-                <?= csrf_field() ?>
-                <div class="modal-header bg-info text-white">
-                    <h5 class="modal-title font-weight-bold"><i class="fas fa-edit mr-1"></i> Edit Ruangan Perawat</h5>
-                    <button type="button" class="close text-white" data-dismiss="modal"><span>&times;</span></button>
-                </div>
-                <div class="modal-body">
-                    <div class="form-group">
-                        <label class="font-weight-bold">Nama Ruangan <span class="text-danger">*</span></label>
-                        <input type="text" name="nama_ruangan" id="editNama" class="form-control" required>
-                    </div>
-                    <div class="form-group">
-                        <label class="font-weight-bold">Gedung / Lantai</label>
-                        <input type="text" name="gedung_lantai" id="editGedung" class="form-control">
-                    </div>
-                    <div class="form-group">
-                        <label class="font-weight-bold">Keterangan</label>
-                        <textarea name="keterangan" id="editKeterangan" class="form-control" rows="2"></textarea>
-                    </div>
-                    <div class="form-group">
-                        <label class="font-weight-bold">Status</label>
-                        <select name="status" id="editStatus" class="form-control">
-                            <option value="aktif">Aktif</option>
-                            <option value="nonaktif">Nonaktif</option>
-                        </select>
-                    </div>
-                </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Batal</button>
-                    <button type="submit" class="btn btn-info font-weight-bold">Perbarui</button>
-                </div>
-            </form>
-        </div>
-    </div>
-</div>
-
 <?= $this->endSection() ?>
-
-<?= $this->section('scripts') ?>
-<script>
-    function editRuangan(data) {
-        $('#formEdit').attr('action', '<?= site_url('master/ruangan/update/') ?>' + data.id);
-        $('#editNama').val(data.nama_ruangan);
-        $('#editGedung').val(data.gedung_lantai);
-        $('#editKeterangan').val(data.keterangan);
-        $('#editStatus').val(data.status);
-        $('#modalEdit').modal('show');
-    }
-</script>
-<?= $this->endSection() ?>
-

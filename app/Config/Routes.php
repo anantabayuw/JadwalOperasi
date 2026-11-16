@@ -25,6 +25,7 @@ $routes->group('', ['filter' => 'auth'], static function ($routes) {
     $routes->get('jadwal/create', 'JadwalController::create');
     $routes->post('jadwal/store', 'JadwalController::store');
     $routes->post('jadwal/sync-spreadsheet', 'JadwalController::syncSpreadsheet');
+    $routes->match(['get', 'post'], 'jadwal/cari-pasien', 'JadwalController::cariPasien');
     $routes->get('jadwal/edit/(:num)', 'JadwalController::edit/$1');
     $routes->post('jadwal/update/(:num)', 'JadwalController::update/$1');
     $routes->get('jadwal/detail/(:num)', 'JadwalController::detail/$1');
@@ -50,6 +51,7 @@ $routes->group('master', ['filter' => 'admin'], static function ($routes) {
 
     // 2. Ruangan Perawat
     $routes->get('ruangan', 'MasterRuanganController::index');
+    $routes->get('ruangan/sync', 'MasterRuanganController::sync');
     $routes->post('ruangan/store', 'MasterRuanganController::store');
     $routes->post('ruangan/update/(:num)', 'MasterRuanganController::update/$1');
     $routes->get('ruangan/delete/(:num)', 'MasterRuanganController::delete/$1');
@@ -74,6 +76,7 @@ $routes->group('master', ['filter' => 'admin'], static function ($routes) {
 
     // 6. Dokter DPJP Bedah
     $routes->get('dokter', 'MasterDokterController::index');
+    $routes->get('dokter/sync', 'MasterDokterController::sync');
     $routes->post('dokter/store', 'MasterDokterController::store');
     $routes->post('dokter/update/(:num)', 'MasterDokterController::update/$1');
     $routes->get('dokter/delete/(:num)', 'MasterDokterController::delete/$1');

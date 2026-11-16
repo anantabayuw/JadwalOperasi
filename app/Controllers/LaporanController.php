@@ -82,11 +82,11 @@ class LaporanController extends BaseController
             'rekapDivisi'  => $rekapDivisi,
             'rekapStatus'  => $rekapStatus,
             'programs'     => $this->programModel->where('status', 'aktif')->findAll(),
-            'ruangans'     => $this->ruanganModel->where('status', 'aktif')->findAll(),
+            'ruangans'     => $this->ruanganModel->getActiveRuangans(),
             'jenisPasiens' => $this->jenisPasienModel->where('status', 'aktif')->findAll(),
             'kasuses'      => $this->kasusModel->where('status', 'aktif')->findAll(),
             'divisis'      => $this->divisiModel->where('status', 'aktif')->findAll(),
-            'dokters'      => $this->dokterModel->where('status', 'aktif')->findAll(),
+            'dokters'      => $this->dokterModel->getActiveDokters(),
             'anastesis'    => $this->anastesiModel->where('status', 'aktif')->findAll(),
             'filters'      => [
                 'start_date' => $startDate,

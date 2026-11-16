@@ -51,6 +51,34 @@ class Database extends Config
         ],
     ];
 
+    /**
+     * Database connection ke SIMRS / Kardinah (PostgreSQL)
+     * Digunakan untuk membaca autentikasi user dari tabel app_user
+     *
+     * @var array<string, mixed>
+     */
+    public array $simrs = [
+        'DSN'          => '',
+        'hostname'     => '172.16.61.210',
+        'username'     => 'pde',
+        'password'     => 'Bahari2026@',
+        'database'     => 'tm_rsudkardinahtegal_simrs',
+        'schema'       => 'public',
+        'DBDriver'     => 'Postgre',
+        'DBPrefix'     => '',
+        'pConnect'     => false,
+        'DBDebug'      => true,
+        'charset'      => 'utf8',
+        'swapPre'      => '',
+        'failover'     => [],
+        'port'         => 5432,
+        'dateFormat'   => [
+            'date'     => 'Y-m-d',
+            'datetime' => 'Y-m-d H:i:s',
+            'time'     => 'H:i:s',
+        ],
+    ];
+
     //    /**
     //     * Sample database connection for SQLite3.
     //     *

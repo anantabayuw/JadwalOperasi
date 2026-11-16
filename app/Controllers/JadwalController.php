@@ -61,11 +61,11 @@ class JadwalController extends BaseController
             'title'        => 'Daftar Pemesanan Jadwal Operasi',
             'jadwalList'   => $jadwalList,
             'programs'     => $this->programModel->where('status', 'aktif')->findAll(),
-            'ruangans'     => $this->ruanganModel->where('status', 'aktif')->findAll(),
+            'ruangans'     => $this->ruanganModel->getActiveRuangans(),
             'jenisPasiens' => $this->jenisPasienModel->where('status', 'aktif')->findAll(),
             'kasuses'      => $this->kasusModel->where('status', 'aktif')->findAll(),
             'divisis'      => $this->divisiModel->where('status', 'aktif')->findAll(),
-            'dokters'      => $this->dokterModel->where('status', 'aktif')->findAll(),
+            'dokters'      => $this->dokterModel->getActiveDokters(),
             'anastesis'    => $this->anastesiModel->where('status', 'aktif')->findAll(),
             'filters'      => [
                 'tanggal'   => $filterDate,
@@ -86,11 +86,11 @@ class JadwalController extends BaseController
         return view('jadwal/create', [
             'title'        => 'Form Pemesanan Jadwal Operasi',
             'programs'     => $this->programModel->where('status', 'aktif')->findAll(),
-            'ruangans'     => $this->ruanganModel->where('status', 'aktif')->findAll(),
+            'ruangans'     => $this->ruanganModel->getActiveRuangans(),
             'jenisPasiens' => $this->jenisPasienModel->where('status', 'aktif')->findAll(),
             'kasuses'      => $this->kasusModel->where('status', 'aktif')->findAll(),
             'divisis'      => $this->divisiModel->where('status', 'aktif')->findAll(),
-            'dokters'      => $this->dokterModel->where('status', 'aktif')->findAll(),
+            'dokters'      => $this->dokterModel->getActiveDokters(),
             'anastesis'    => $this->anastesiModel->where('status', 'aktif')->findAll(),
         ]);
     }
@@ -476,6 +476,120 @@ class JadwalController extends BaseController
         return $payload;
     }
 
+    /**
+     * Cari data identitas pasien dari database PostgreSQL SIMRS berdasarkan No RM
+     */
+    public function cariPasien()
+    {
+        $noRm = trim((string)($this->request->getVar('no_rm') ?? ''));
+        if (empty($noRm)) {
+            return $this->response->setJSON([
+                'status'  => 'error',
+                'message' => 'Nomor RM tidak boleh kosong!',
+            ])->setStatusCode(400);
+        }
+
+        $cleanRm    = $noRm;
+        $paddedRm   = str_pad($cleanRm, 8, '0', STR_PAD_LEFT);
+        $unpaddedRm = ltrim($cleanRm, '0');
+
+        $pasien = null;
+
+        // 1. Coba via Database Connection Group 'simrs'
+        try {
+            $dbSimrs = \Config\Database::connect('simrs');
+            $sql = 'SELECT pasien_id, pasien_nm, rm_no, nik, lahir_tmp, lahir_tgl, sex_id, telp_no, hp_no, penanggungjawab_telp_no, alamat_lengkap
+                    FROM "public"."mst_pasien"
+                    WHERE "rm_no" = ? 
+                       OR "rm_no" = ? 
+                       OR "external_id" = ? 
+                       OR "external_id" = ?
+                    LIMIT 1';
+
+            $query = $dbSimrs->query($sql, [$cleanRm, $paddedRm, $cleanRm, $unpaddedRm]);
+            if ($query && $row = $query->getRowArray()) {
+                $pasien = $row;
+            }
+        } catch (\Throwable $e) {
+            log_message('error', 'Gagal query pasien SIMRS via CI4 DB: ' . $e->getMessage());
+        }
+
+        // 2. Fallback direct pg_connect jika driver CI4 mengalami kendala
+        if (!$pasien && function_exists('pg_connect')) {
+            try {
+                $dbConfig = config('Database')->simrs;
+                $connStr = sprintf(
+                    "host=%s port=%d dbname=%s user=%s password=%s",
+                    $dbConfig['hostname'],
+                    $dbConfig['port'] ?? 5432,
+                    $dbConfig['database'],
+                    $dbConfig['username'],
+                    $dbConfig['password']
+                );
+                $pgConn = @pg_connect($connStr);
+                if ($pgConn) {
+                    $sql = 'SELECT pasien_id, pasien_nm, rm_no, nik, lahir_tmp, lahir_tgl, sex_id, telp_no, hp_no, penanggungjawab_telp_no, alamat_lengkap
+                            FROM "public"."mst_pasien"
+                            WHERE "rm_no" = $1 
+                               OR "rm_no" = $2 
+                               OR "external_id" = $3 
+                               OR "external_id" = $4
+                            LIMIT 1';
+                    $res = @pg_query_params($pgConn, $sql, [$cleanRm, $paddedRm, $cleanRm, $unpaddedRm]);
+                    if ($res && $row = @pg_fetch_assoc($res)) {
+                        $pasien = $row;
+                    }
+                    @pg_close($pgConn);
+                }
+            } catch (\Throwable $ex) {
+                log_message('error', 'Gagal direct pg_connect pasien SIMRS: ' . $ex->getMessage());
+            }
+        }
+
+        if (!$pasien) {
+            return $this->response->setJSON([
+                'status'  => 'not_found',
+                'message' => "Pasien dengan No RM '{$cleanRm}' tidak ditemukan di database SIMRS.",
+            ]);
+        }
+
+        // Hitung Umur dari tanggal lahir
+        $umur = '';
+        if (!empty($pasien['lahir_tgl'])) {
+            try {
+                $dob = new \DateTime($pasien['lahir_tgl']);
+                $now = new \DateTime();
+                $diff = $now->diff($dob);
+                $umur = (string) $diff->y;
+            } catch (\Throwable $e) {
+                $umur = '';
+            }
+        }
+
+        // Tentukan Jenis Kelamin (L/P atau 1/2)
+        $sexId = strtoupper(trim((string)($pasien['sex_id'] ?? '')));
+        $jenisKelamin = ($sexId === 'P' || $sexId === '2' || $sexId === 'PEREMPUAN') ? 'PEREMPUAN' : 'LAKI - LAKI';
+
+        // Tentukan Nomor Kontak / HP
+        $noWa = trim((string)($pasien['hp_no'] ?: ($pasien['telp_no'] ?: ($pasien['penanggungjawab_telp_no'] ?? ''))));
+
+        return $this->response->setJSON([
+            'status'  => 'success',
+            'message' => 'Data pasien berhasil ditemukan',
+            'data'    => [
+                'pasien_id'     => $pasien['pasien_id'] ?? null,
+                'no_rm'         => $pasien['rm_no'] ?? $cleanRm,
+                'nama_pasien'   => trim((string)($pasien['pasien_nm'] ?? '')),
+                'umur'          => $umur,
+                'lahir_tgl'     => $pasien['lahir_tgl'] ?? null,
+                'jenis_kelamin' => $jenisKelamin,
+                'no_wa'         => $noWa,
+                'alamat'        => trim((string)($pasien['alamat_lengkap'] ?? '')),
+                'nik'           => trim((string)($pasien['nik'] ?? '')),
+            ],
+        ]);
+    }
+
     public function edit($id)
     {
         $jadwal = $this->jadwalModel->find($id);
@@ -487,11 +601,11 @@ class JadwalController extends BaseController
             'title'        => 'Edit Pemesanan Jadwal Operasi',
             'jadwal'       => $jadwal,
             'programs'     => $this->programModel->where('status', 'aktif')->findAll(),
-            'ruangans'     => $this->ruanganModel->where('status', 'aktif')->findAll(),
+            'ruangans'     => $this->ruanganModel->getActiveRuangans(),
             'jenisPasiens' => $this->jenisPasienModel->where('status', 'aktif')->findAll(),
             'kasuses'      => $this->kasusModel->where('status', 'aktif')->findAll(),
             'divisis'      => $this->divisiModel->where('status', 'aktif')->findAll(),
-            'dokters'      => $this->dokterModel->where('status', 'aktif')->findAll(),
+            'dokters'      => $this->dokterModel->getActiveDokters(),
             'anastesis'    => $this->anastesiModel->where('status', 'aktif')->findAll(),
         ]);
     }

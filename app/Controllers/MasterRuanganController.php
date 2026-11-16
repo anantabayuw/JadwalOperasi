@@ -16,10 +16,29 @@ class MasterRuanganController extends BaseController
 
     public function index()
     {
+        // Ambil data ruangan langsung dari PostgreSQL SIMRS dengan query:
+        // SELECT * FROM "public"."mst_lokasi" WHERE "lokasi_parent" IN ('01', '02') AND "active_st" = '1' OFFSET 0;
+        $ruangans = $this->ruanganModel->getRuanganFromPostgres();
+
+        // Jika data dari PostgreSQL berhasil diambil, otomatis sinkronkan ke MySQL
+        if (!empty($ruangans)) {
+            $this->ruanganModel->syncFromSIMRS();
+        }
+
         return view('master/ruangan/index', [
-            'title'    => 'Master Ruangan Perawat',
-            'ruangans' => $this->ruanganModel->orderBy('id', 'ASC')->findAll(),
+            'title'      => 'Master Ruangan & Poliklinik Pasien',
+            'ruangans'   => $ruangans,
+            'totalSimrs' => count($ruangans),
         ]);
+    }
+
+    /**
+     * Trigger manual sinkronisasi data ruangan/lokasi dari PostgreSQL SIMRS ke MySQL
+     */
+    public function sync()
+    {
+        $total = $this->ruanganModel->syncFromSIMRS();
+        return redirect()->to(site_url('master/ruangan'))->with('success', "Berhasil menyinkronkan {$total} data ruangan & poliklinik dari PostgreSQL SIMRS ke sistem lokal!");
     }
 
     public function store()
@@ -73,4 +92,3 @@ class MasterRuanganController extends BaseController
         return redirect()->to(site_url('master/ruangan'))->with('success', 'Data ruangan perawat berhasil dihapus!');
     }
 }
-

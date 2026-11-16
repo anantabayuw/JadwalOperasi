@@ -41,7 +41,7 @@
                     <input type="date" name="tanggal_operasi" class="form-control" value="<?= old('tanggal_operasi', date('Y-m-d', strtotime('+1 day'))) ?>" required>
                 </div>
 
-                <div class="form-group col-md-4">
+                <div class="form-group col-md-4" style="display: none;">
                     <label class="font-weight-bold small text-gray-700">Jam Rencana Operasi (Opsional)</label>
                     <input type="time" name="jam_operasi" class="form-control" value="<?= old('jam_operasi', '08:00') ?>">
                     <small class="form-text text-muted">Contoh: 08:00, 10:30, 13:00</small>
@@ -55,22 +55,30 @@
             <div class="form-row">
                 <div class="form-group col-md-3">
                     <label class="font-weight-bold small text-gray-700">4. Nomor RM (Rekam Medis) <span class="text-danger">*</span></label>
-                    <input type="text" name="no_rm" class="form-control" placeholder="Contoh: 00434214" value="<?= old('no_rm') ?>" required>
+                    <div class="input-group">
+                        <input type="text" id="no_rm" name="no_rm" class="form-control" placeholder="Ketik No RM + Enter..." value="<?= old('no_rm') ?>" required autocomplete="off">
+                        <div class="input-group-append">
+                            <button class="btn btn-outline-primary" type="button" id="btnCariPasien" title="Cari Pasien di SIMRS (atau tekan Enter)">
+                                <i class="fas fa-search" id="iconCariPasien"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <small class="form-text text-muted" id="infoCariPasien"><i class="fas fa-keyboard text-info mr-1"></i>Tekan <b>Enter</b> untuk auto-fill dari SIGITA SEHATI</small>
                 </div>
 
                 <div class="form-group col-md-4">
                     <label class="font-weight-bold small text-gray-700">3. Nama Lengkap Pasien <span class="text-danger">*</span></label>
-                    <input type="text" name="nama_pasien" class="form-control" placeholder="Contoh: Tn. Saiman / An. Muchsin" value="<?= old('nama_pasien') ?>" required>
+                    <input type="text" id="nama_pasien" name="nama_pasien" class="form-control" placeholder="Contoh: Tn. Saiman / An. Muchsin" value="<?= old('nama_pasien') ?>" required>
                 </div>
 
                 <div class="form-group col-md-2">
                     <label class="font-weight-bold small text-gray-700">5. Umur Pasien <span class="text-danger">*</span></label>
-                    <input type="text" name="umur" class="form-control" placeholder="Contoh: 50 tahun" value="<?= old('umur') ?>" required>
+                    <input type="text" id="umur" name="umur" class="form-control" placeholder="Contoh: 50 tahun" value="<?= old('umur') ?>" required>
                 </div>
 
                 <div class="form-group col-md-3">
                     <label class="font-weight-bold small text-gray-700">6. Jenis Kelamin <span class="text-danger">*</span></label>
-                    <select name="jenis_kelamin" class="form-control" required>
+                    <select id="jenis_kelamin" name="jenis_kelamin" class="form-control" required>
                         <option value="LAKI - LAKI" <?= (old('jenis_kelamin') === 'LAKI - LAKI') ? 'selected' : '' ?>>LAKI - LAKI</option>
                         <option value="PEREMPUAN" <?= (old('jenis_kelamin') === 'PEREMPUAN') ? 'selected' : '' ?>>PEREMPUAN</option>
                     </select>
@@ -109,7 +117,7 @@
                         <div class="input-group-prepend">
                             <span class="input-group-text"><i class="fab fa-whatsapp text-success"></i></span>
                         </div>
-                        <input type="text" name="no_wa" class="form-control" placeholder="Contoh: 085640741382" value="<?= old('no_wa') ?>">
+                        <input type="text" id="no_wa" name="no_wa" class="form-control" placeholder="Contoh: 085640741382" value="<?= old('no_wa') ?>">
                     </div>
                 </div>
             </div>
@@ -260,6 +268,83 @@
 <?= $this->section('scripts') ?>
 <script>
 $(document).ready(function() {
+    // ========================================================
+    // AUTO-FILL IDENTITAS PASIEN DARI POSTGRESQL SIMRS
+    // ========================================================
+    function cariDataPasien() {
+        const noRm = $('#no_rm').val().trim();
+        if (!noRm) {
+            $('#infoCariPasien').html('<span class="text-danger font-weight-bold"><i class="fas fa-exclamation-circle mr-1"></i>Ketik No RM terlebih dahulu!</span>');
+            $('#no_rm').focus();
+            return;
+        }
+
+        $('#iconCariPasien').removeClass('fa-search').addClass('fa-spinner fa-spin');
+        $('#btnCariPasien').prop('disabled', true);
+        $('#infoCariPasien').html('<span class="text-primary font-weight-bold"><i class="fas fa-spinner fa-spin mr-1"></i>Mencari data pasien di SIMRS...</span>');
+
+        $.ajax({
+            url: '<?= site_url('jadwal/cari-pasien') ?>',
+            type: 'GET',
+            data: { no_rm: noRm },
+            dataType: 'json',
+            success: function(res) {
+                if (res.status === 'success' && res.data) {
+                    const data = res.data;
+                    $('#nama_pasien').val(data.nama_pasien);
+                    $('#umur').val(data.umur);
+                    if (data.jenis_kelamin) {
+                        $('#jenis_kelamin').val(data.jenis_kelamin).trigger('change');
+                    }
+                    if (data.no_wa) {
+                        $('#no_wa').val(data.no_wa);
+                    }
+                    if (data.no_rm && data.no_rm !== noRm) {
+                        $('#no_rm').val(data.no_rm);
+                    }
+
+                    $('#infoCariPasien').html('<span class="text-success font-weight-bold"><i class="fas fa-check-circle mr-1"></i>Pasien ditemukan: ' + data.nama_pasien + ' (' + (data.umur ? data.umur + ' th, ' : '') + data.jenis_kelamin + ')</span>');
+
+                    // Highlight visual input yang terisi
+                    $('#nama_pasien, #umur, #jenis_kelamin, #no_wa').addClass('border-success text-success font-weight-bold');
+                    setTimeout(function() {
+                        $('#nama_pasien, #umur, #jenis_kelamin, #no_wa').removeClass('border-success text-success font-weight-bold');
+                    }, 2500);
+
+                    // Pindahkan fokus ke pilihan ruang perawat
+                    $('select[name="id_ruang"]').focus();
+                } else {
+                    $('#infoCariPasien').html('<span class="text-warning font-weight-bold"><i class="fas fa-exclamation-triangle mr-1"></i>' + (res.message || 'Data pasien tidak ditemukan di SIGITA SEHATI') + '</span>');
+                }
+            },
+            error: function(xhr) {
+                let errMsg = 'Gagal mencari data pasien dari SIGITA SEHATI.';
+                if (xhr.responseJSON && xhr.responseJSON.message) {
+                    errMsg = xhr.responseJSON.message;
+                }
+                $('#infoCariPasien').html('<span class="text-danger font-weight-bold"><i class="fas fa-times-circle mr-1"></i>' + errMsg + '</span>');
+            },
+            complete: function() {
+                $('#iconCariPasien').removeClass('fa-spinner fa-spin').addClass('fa-search');
+                $('#btnCariPasien').prop('disabled', false);
+            }
+        });
+    }
+
+    // Enter pada No RM -> Trigger Auto Fill tanpa submit form
+    $('#no_rm').on('keydown', function(e) {
+        if (e.which === 13 || e.keyCode === 13) {
+            e.preventDefault();
+            cariDataPasien();
+        }
+    });
+
+    // Klik tombol cari No RM
+    $('#btnCariPasien').on('click', function(e) {
+        e.preventDefault();
+        cariDataPasien();
+    });
+
     const $form = $('#formPemesanan');
     const $modal = $('#modalProgress');
     const $progressBar = $('#progressBar');

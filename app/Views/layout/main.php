@@ -224,7 +224,12 @@
                     <strong><?= esc(session()->get('nama_lengkap')) ?></strong>
                 </p>
                 <span class="badge badge-<?= session()->get('role') === 'admin' ? 'danger' : 'info' ?> badge-role">
-                    ROLE: <?= strtoupper(esc(session()->get('role'))) ?>
+                    <?= session()->get('role') === 'admin' ? 'ADMINISTRATOR' : 'PELAYANAN' ?>
+                    <?php if (!empty(session()->get('role_nm'))): ?>
+                        <div class="small font-weight-normal text-light mt-1" style="font-size: 0.65rem; text-transform: uppercase;">
+                            <?= esc(session()->get('role_nm')) ?>
+                        </div>
+                    <?php endif; ?>
                 </span>
             </div>
 
@@ -274,7 +279,7 @@
                                 <span class="mr-2 d-none d-lg-inline text-gray-600 small">
                                     <strong><?= esc(session()->get('nama_lengkap')) ?></strong>
                                     <span class="badge badge-<?= session()->get('role') === 'admin' ? 'danger' : 'info' ?> ml-1">
-                                        <?= strtoupper(esc(session()->get('role'))) ?>
+                                        <?= session()->get('role') === 'admin' ? 'ADMIN MASTER' : 'PELAYANAN' ?>
                                     </span>
                                 </span>
                                 <div class="img-profile rounded-circle bg-primary text-white d-flex align-items-center justify-content-center" style="width: 35px; height: 35px; font-weight: bold;">
@@ -286,7 +291,10 @@
                                 aria-labelledby="userDropdown">
                                 <div class="dropdown-header text-center font-weight-bold text-dark">
                                     <?= esc(session()->get('nama_lengkap')) ?>
-                                    <div class="small text-muted font-weight-normal"><?= esc(session()->get('username')) ?> (<?= esc(session()->get('role')) ?>)</div>
+                                    <div class="small text-muted font-weight-normal">
+                                        <?= esc(session()->get('username')) ?> 
+                                        (<?= session()->get('role') === 'admin' ? 'Admin Master' : 'Pelayanan' ?><?= !empty(session()->get('role_nm')) ? ' - ' . esc(session()->get('role_nm')) : '' ?>)
+                                    </div>
                                 </div>
                                 <div class="dropdown-divider"></div>
                                 <a class="dropdown-item" href="<?= site_url('jadwal') ?>">
