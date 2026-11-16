@@ -21,12 +21,13 @@ class Database extends Config
 
     /**
      * The default database connection.
+     * Kredensial koneksi (hostname, database, username, password) diambil dari file .env demi keamanan
      *
      * @var array<string, mixed>
      */
     public array $default = [
         'DSN'          => '',
-        'hostname'     => 'localhost',
+        'hostname'     => '',
         'username'     => '',
         'password'     => '',
         'database'     => '',
@@ -53,16 +54,16 @@ class Database extends Config
 
     /**
      * Database connection ke SIMRS / Kardinah (PostgreSQL)
-     * Digunakan untuk membaca autentikasi user dari tabel app_user
+     * Kredensial koneksi (hostname, database, username, password) diambil dari file .env demi keamanan
      *
      * @var array<string, mixed>
      */
     public array $simrs = [
         'DSN'          => '',
-        'hostname'     => '172.16.61.210',
-        'username'     => 'pde',
-        'password'     => 'Bahari2026@',
-        'database'     => 'tm_rsudkardinahtegal_simrs',
+        'hostname'     => '',
+        'username'     => '',
+        'password'     => '',
+        'database'     => '',
         'schema'       => 'public',
         'DBDriver'     => 'Postgre',
         'DBPrefix'     => '',
@@ -221,6 +222,24 @@ class Database extends Config
     public function __construct()
     {
         parent::__construct();
+
+        // Memastikan konfigurasi koneksi default (MySQL) dimuat dari file .env
+        $this->default['hostname'] = env('database.default.hostname', $this->default['hostname'] ?: 'localhost');
+        $this->default['database'] = env('database.default.database', $this->default['database'] ?: '');
+        $this->default['username'] = env('database.default.username', $this->default['username'] ?: '');
+        $this->default['password'] = env('database.default.password', $this->default['password'] ?: '');
+        $this->default['DBDriver'] = env('database.default.DBDriver', $this->default['DBDriver'] ?: 'MySQLi');
+        $this->default['DBPrefix'] = env('database.default.DBPrefix', $this->default['DBPrefix'] ?: '');
+        $this->default['port']     = (int) (env('database.default.port', $this->default['port'] ?: 3306));
+
+        // Memastikan konfigurasi koneksi SIMRS (PostgreSQL) dimuat dari file .env
+        $this->simrs['hostname']   = env('database.simrs.hostname', $this->simrs['hostname'] ?: '');
+        $this->simrs['database']   = env('database.simrs.database', $this->simrs['database'] ?: '');
+        $this->simrs['username']   = env('database.simrs.username', $this->simrs['username'] ?: '');
+        $this->simrs['password']   = env('database.simrs.password', $this->simrs['password'] ?: '');
+        $this->simrs['DBDriver']   = env('database.simrs.DBDriver', $this->simrs['DBDriver'] ?: 'Postgre');
+        $this->simrs['schema']     = env('database.simrs.schema', $this->simrs['schema'] ?: 'public');
+        $this->simrs['port']       = (int) (env('database.simrs.port', $this->simrs['port'] ?: 5432));
 
         // Ensure that we always set the database group to 'tests' if
         // we are currently running an automated test suite, so that

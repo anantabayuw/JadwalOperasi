@@ -518,13 +518,19 @@ class JadwalController extends BaseController
         if (!$pasien && function_exists('pg_connect')) {
             try {
                 $dbConfig = config('Database')->simrs;
+                $host   = !empty($dbConfig['hostname']) ? $dbConfig['hostname'] : env('database.simrs.hostname', '');
+                $port   = !empty($dbConfig['port']) ? $dbConfig['port'] : (int) env('database.simrs.port', 5432);
+                $dbname = !empty($dbConfig['database']) ? $dbConfig['database'] : env('database.simrs.database', '');
+                $user   = !empty($dbConfig['username']) ? $dbConfig['username'] : env('database.simrs.username', '');
+                $pass   = !empty($dbConfig['password']) ? $dbConfig['password'] : env('database.simrs.password', '');
+
                 $connStr = sprintf(
                     "host=%s port=%d dbname=%s user=%s password=%s",
-                    $dbConfig['hostname'],
-                    $dbConfig['port'] ?? 5432,
-                    $dbConfig['database'],
-                    $dbConfig['username'],
-                    $dbConfig['password']
+                    $host,
+                    $port,
+                    $dbname,
+                    $user,
+                    $pass
                 );
                 $pgConn = @pg_connect($connStr);
                 if ($pgConn) {
