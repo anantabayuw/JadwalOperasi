@@ -129,6 +129,34 @@ class JadwalController extends BaseController
         }
 
         $tanggalOperasi = $this->request->getPost('tanggal_operasi');
+        $noRm           = trim((string) $this->request->getPost('no_rm'));
+
+        // VALIDASI DUPLIKASI: Cek apakah No RM sudah pernah didaftarkan pada tanggal operasi yang sama
+        $existing = $this->jadwalModel->checkDuplicateJadwal($noRm, $tanggalOperasi);
+        if ($existing) {
+            $formattedTgl = date('d-m-Y', strtotime($tanggalOperasi));
+            $errorMsg = "PERINGATAN: Pasien dengan No RM {$noRm} ({$existing['nama_pasien']}) sudah pernah didaftarkan jadwal operasi pada tanggal {$formattedTgl} dengan status {$existing['status']} (Kode Booking: {$existing['kode_booking']}). Tidak dapat menginputkan No RM yang sama pada tanggal operasi yang sama!";
+
+            if ($this->request->isAJAX()) {
+                return $this->response->setJSON([
+                    'status'    => 'error',
+                    'message'   => $errorMsg,
+                    'duplicate' => true,
+                    'existing'  => [
+                        'id'                    => $existing['id'],
+                        'kode_booking'          => $existing['kode_booking'],
+                        'nama_pasien'           => $existing['nama_pasien'],
+                        'no_rm'                 => $existing['no_rm'],
+                        'tanggal_operasi'       => $existing['tanggal_operasi'],
+                        'status'                => $existing['status'],
+                        'jam_operasi'           => $existing['jam_operasi'],
+                        'keterangan_pembatalan' => $existing['keterangan_pembatalan'] ?? '',
+                    ],
+                ])->setStatusCode(422);
+            }
+            return redirect()->back()->withInput()->with('error', $errorMsg);
+        }
+
         $kodeBooking    = $this->jadwalModel->generateKodeBooking($tanggalOperasi);
         $userId         = session()->get('user_id');
 
@@ -596,6 +624,52 @@ class JadwalController extends BaseController
         ]);
     }
 
+    /**
+     * AJAX Endpoint untuk mengecek apakah No RM sudah pernah didaftarkan pada tanggal operasi yang sama
+     */
+    public function cekDuplikat()
+    {
+        $noRm           = trim((string)($this->request->getVar('no_rm') ?? ''));
+        $tanggalOperasi = trim((string)($this->request->getVar('tanggal_operasi') ?? ''));
+        $excludeId      = $this->request->getVar('exclude_id') ? (int) $this->request->getVar('exclude_id') : null;
+
+        if (empty($noRm) || empty($tanggalOperasi)) {
+            return $this->response->setJSON([
+                'status'    => 'available',
+                'duplicate' => false,
+            ]);
+        }
+
+        $existing = $this->jadwalModel->checkDuplicateJadwal($noRm, $tanggalOperasi, $excludeId);
+
+        if ($existing) {
+            $formattedTgl = date('d-m-Y', strtotime($existing['tanggal_operasi']));
+            $msg = "Pasien dengan No RM {$existing['no_rm']} ({$existing['nama_pasien']}) sudah pernah didaftarkan jadwal operasi pada tanggal {$formattedTgl} dengan status {$existing['status']} (Kode Booking: {$existing['kode_booking']}). Tidak dapat menginputkan No RM yang sama pada tanggal operasi yang sama!";
+
+            return $this->response->setJSON([
+                'status'    => 'duplicate',
+                'duplicate' => true,
+                'message'   => $msg,
+                'data'      => [
+                    'id'                    => $existing['id'],
+                    'kode_booking'          => $existing['kode_booking'],
+                    'nama_pasien'           => $existing['nama_pasien'],
+                    'no_rm'                 => $existing['no_rm'],
+                    'tanggal_operasi'       => $existing['tanggal_operasi'],
+                    'status'                => $existing['status'],
+                    'jam_operasi'           => $existing['jam_operasi'],
+                    'keterangan_pembatalan' => $existing['keterangan_pembatalan'] ?? '',
+                ],
+            ]);
+        }
+
+        return $this->response->setJSON([
+            'status'    => 'available',
+            'duplicate' => false,
+            'message'   => 'No RM dapat didaftarkan pada tanggal operasi ini.',
+        ]);
+    }
+
     public function edit($id)
     {
         $jadwal = $this->jadwalModel->find($id);
@@ -666,6 +740,14 @@ class JadwalController extends BaseController
             'no_wa'           => trim($this->request->getPost('no_wa') ?? ''),
             'status'          => $this->request->getPost('status') ?: $jadwal['status'],
         ];
+
+        // Validasi Duplikasi saat update (kecuali record yang sedang diedit)
+        $existing = $this->jadwalModel->checkDuplicateJadwal($data['no_rm'], $data['tanggal_operasi'], (int) $id);
+        if ($existing) {
+            $formattedTgl = date('d-m-Y', strtotime($data['tanggal_operasi']));
+            $errorMsg = "PERINGATAN: Pasien dengan No RM {$data['no_rm']} ({$existing['nama_pasien']}) sudah pernah didaftarkan jadwal operasi pada tanggal {$formattedTgl} dengan status {$existing['status']} (Kode Booking: {$existing['kode_booking']}). Tidak dapat menggunakan No RM yang sama pada tanggal operasi yang sama!";
+            return redirect()->back()->withInput()->with('error', $errorMsg);
+        }
 
         $this->jadwalModel->update($id, $data);
 

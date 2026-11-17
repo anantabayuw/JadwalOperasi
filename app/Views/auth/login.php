@@ -57,7 +57,7 @@
                         <div class="col-lg-5 bg-login-hero d-none d-lg-flex">
                             <img src="<?= base_url('assets/img/logo.jpg') ?>"  alt="Logo" class="img-fluid">
                            
-                            <h5 class="text-dark mb-3 font-weight-normal">IBS</h5>
+                            <h5 class="text-dark mb-3 font-weight-normal">Instalasi Bedah Sentral</h5>
                             <p class="small text-black-50 mb-4">
                                 Info Pemesanan Jadwal Operasi
                             </p>

@@ -20,7 +20,23 @@
         <span class="badge badge-light border">Kode: <?= esc($jadwal['kode_booking']) ?></span>
     </div>
     <div class="card-body">
-        <form action="<?= site_url('jadwal/update/' . $jadwal['id']) ?>" method="POST">
+        <!-- Alert Warning Duplikasi No RM & Tanggal Operasi -->
+        <div id="alertDuplikat" class="alert alert-danger shadow-sm mb-4" style="display:none; border-left: 5px solid #dc3545; border-radius: 8px;">
+            <div class="d-flex align-items-start">
+                <div class="mr-3 text-danger pt-1">
+                    <i class="fas fa-exclamation-triangle fa-2x"></i>
+                </div>
+                <div class="flex-grow-1">
+                    <h6 class="font-weight-bold mb-1 text-danger">
+                        <i class="fas fa-ban mr-1"></i> PERINGATAN: PASIEN SUDAH PERNAH DIDAFTARKAN PADA TANGGAL INI!
+                    </h6>
+                    <div id="textAlertDuplikat" class="small text-dark font-weight-normal mb-2"></div>
+                    <span class="badge badge-danger font-weight-bold p-1"><i class="fas fa-times-circle mr-1"></i> Tidak dapat menggunakan No RM yang sama pada tanggal operasi yang sama!</span>
+                </div>
+            </div>
+        </div>
+
+        <form action="<?= site_url('jadwal/update/' . $jadwal['id']) ?>" method="POST" id="formEdit">
             <?= csrf_field() ?>
 
             <!-- Row 1: Program Operasi, Tanggal Operasi, Jam Operasi, Status -->
@@ -72,6 +88,7 @@
                         </div>
                     </div>
                     <small class="form-text text-muted" id="infoCariPasien"><i class="fas fa-keyboard text-info mr-1"></i>Tekan <b>Enter</b> untuk auto-fill dari SIMRS</small>
+                    <div class="text-danger small font-weight-bold mt-1" id="errorNoRmDuplikat" style="display:none;"><i class="fas fa-exclamation-circle mr-1"></i> <span id="errorNoRmDuplikatText"></span></div>
                 </div>
 
                 <div class="form-group col-md-4">
@@ -209,6 +226,101 @@
 <?= $this->section('scripts') ?>
 <script>
 $(document).ready(function() {
+    let isDuplicate = false;
+    const currentId = <?= (int) $jadwal['id'] ?>;
+
+    function cekDuplikatPasien(callback) {
+        const noRm = $('#no_rm').val().trim();
+        const tanggalOperasi = $('input[name="tanggal_operasi"]').val();
+
+        if (!noRm || !tanggalOperasi) {
+            resetDuplikatWarning();
+            if (typeof callback === 'function') callback(false);
+            return;
+        }
+
+        $.ajax({
+            url: '<?= site_url('jadwal/cek-duplikat') ?>',
+            type: 'GET',
+            data: {
+                no_rm: noRm,
+                tanggal_operasi: tanggalOperasi,
+                exclude_id: currentId
+            },
+            dataType: 'json',
+            success: function(res) {
+                if (res.duplicate && res.data) {
+                    isDuplicate = true;
+                    showDuplikatWarning(res.message, res.data);
+                    if (typeof callback === 'function') callback(true, res);
+                } else {
+                    isDuplicate = false;
+                    resetDuplikatWarning();
+                    if (typeof callback === 'function') callback(false, res);
+                }
+            },
+            error: function() {
+                if (typeof callback === 'function') callback(false);
+            }
+        });
+    }
+
+    function showDuplikatWarning(message, data) {
+        $('#alertDuplikat').slideDown(300);
+        let detailHtml = '<div class="alert alert-warning py-2 mb-2 text-dark font-weight-normal border">' +
+            '<strong>Pasien:</strong> ' + (data.nama_pasien || '-') + ' (No RM: ' + data.no_rm + ')<br>' +
+            '<strong>Tanggal Operasi:</strong> ' + data.tanggal_operasi + '<br>' +
+            '<strong>Kode Booking:</strong> <code>' + data.kode_booking + '</code> | ' +
+            '<strong>Status:</strong> <span class="badge badge-' + (data.status === 'BATAL' ? 'danger' : 'primary') + '">' + data.status + '</span>' +
+            (data.keterangan_pembatalan ? '<br><span class="text-danger"><strong>Alasan Pembatalan:</strong> ' + data.keterangan_pembatalan + '</span>' : '') +
+            '</div>';
+        $('#textAlertDuplikat').html(detailHtml);
+
+        $('#no_rm, input[name="tanggal_operasi"]').addClass('is-invalid');
+        $('#errorNoRmDuplikat').show();
+        $('#errorNoRmDuplikatText').text('No RM ini sudah pernah didaftarkan pada tanggal ' + data.tanggal_operasi + ' (Status: ' + data.status + ')');
+
+        $('button[type="submit"]').prop('disabled', true).addClass('btn-secondary').removeClass('btn-primary')
+                                  .attr('title', 'Tidak dapat memperbarui: No RM sudah terdaftar pada tanggal yang sama!');
+
+        Swal.fire({
+            icon: 'warning',
+            title: 'Peringatan Duplikasi Jadwal!',
+            html: '<div class="text-left font-weight-normal">' +
+                  '<p class="mb-2">Pasien dengan Nomor RM <strong>' + data.no_rm + '</strong>' +
+                  (data.nama_pasien ? ' (<strong>' + data.nama_pasien + '</strong>)' : '') +
+                  ' sudah pernah didaftarkan jadwal operasi pada tanggal <strong>' + data.tanggal_operasi + '</strong>.</p>' +
+                  '<div class="alert alert-warning py-2 mb-2 small">' +
+                  '<strong>Kode Booking:</strong> ' + data.kode_booking + '<br>' +
+                  '<strong>Status Saat Ini:</strong> <span class="badge badge-' + (data.status === 'BATAL' ? 'danger' : 'primary') + '">' + data.status + '</span>' +
+                  (data.keterangan_pembatalan ? '<br><strong>Keterangan:</strong> ' + data.keterangan_pembatalan : '') +
+                  '</div>' +
+                  '<p class="text-danger mb-0 font-weight-bold small"><i class="fas fa-ban mr-1"></i> Tidak dapat menggunakan No RM yang sama pada tanggal operasi yang sama!</p>' +
+                  '</div>',
+            confirmButtonColor: '#d33',
+            confirmButtonText: '<i class="fas fa-check mr-1"></i> Saya Mengerti'
+        });
+    }
+
+    function resetDuplikatWarning() {
+        $('#alertDuplikat').slideUp(200);
+        $('#textAlertDuplikat').empty();
+        $('#no_rm, input[name="tanggal_operasi"]').removeClass('is-invalid');
+        $('#errorNoRmDuplikat').hide();
+        $('#errorNoRmDuplikatText').empty();
+        $('button[type="submit"]').prop('disabled', false).removeClass('btn-secondary').addClass('btn-primary').removeAttr('title');
+    }
+
+    $('input[name="tanggal_operasi"]').on('change', function() {
+        cekDuplikatPasien();
+    });
+
+    $('#no_rm').on('change blur', function() {
+        if ($(this).val().trim().length >= 3) {
+            cekDuplikatPasien();
+        }
+    });
+
     function cariDataPasien() {
         const noRm = $('#no_rm').val().trim();
         if (!noRm) {
@@ -248,9 +360,11 @@ $(document).ready(function() {
                         $('#nama_pasien, #umur, #jenis_kelamin, #no_wa').removeClass('border-success text-success font-weight-bold');
                     }, 2500);
 
+                    cekDuplikatPasien();
                     $('select[name="id_ruang"]').focus();
                 } else {
                     $('#infoCariPasien').html('<span class="text-warning font-weight-bold"><i class="fas fa-exclamation-triangle mr-1"></i>' + (res.message || 'Data pasien tidak ditemukan di SIMRS') + '</span>');
+                    cekDuplikatPasien();
                 }
             },
             error: function(xhr) {
@@ -259,6 +373,7 @@ $(document).ready(function() {
                     errMsg = xhr.responseJSON.message;
                 }
                 $('#infoCariPasien').html('<span class="text-danger font-weight-bold"><i class="fas fa-times-circle mr-1"></i>' + errMsg + '</span>');
+                cekDuplikatPasien();
             },
             complete: function() {
                 $('#iconCariPasien').removeClass('fa-spinner fa-spin').addClass('fa-search');
@@ -279,6 +394,20 @@ $(document).ready(function() {
     $('#btnCariPasien').on('click', function(e) {
         e.preventDefault();
         cariDataPasien();
+    });
+
+    $('#formEdit').on('submit', function(e) {
+        if (isDuplicate) {
+            e.preventDefault();
+            Swal.fire({
+                icon: 'warning',
+                title: 'Pembaruan Ditolak!',
+                html: '<p class="text-danger font-weight-bold mb-0">Pasien dengan No RM ini sudah pernah didaftarkan pada tanggal operasi yang sama.<br>Silakan ganti tanggal atau periksa kembali data jadwal.</p>',
+                confirmButtonColor: '#d33',
+                confirmButtonText: 'Tutup & Periksa'
+            });
+            return false;
+        }
     });
 });
 </script>

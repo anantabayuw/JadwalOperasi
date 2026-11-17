@@ -26,6 +26,7 @@ $routes->group('', ['filter' => 'auth'], static function ($routes) {
     $routes->post('jadwal/store', 'JadwalController::store');
     $routes->post('jadwal/sync-spreadsheet', 'JadwalController::syncSpreadsheet');
     $routes->match(['get', 'post'], 'jadwal/cari-pasien', 'JadwalController::cariPasien');
+    $routes->match(['get', 'post'], 'jadwal/cek-duplikat', 'JadwalController::cekDuplikat');
     $routes->get('jadwal/edit/(:num)', 'JadwalController::edit/$1');
     $routes->post('jadwal/update/(:num)', 'JadwalController::update/$1');
     $routes->get('jadwal/detail/(:num)', 'JadwalController::detail/$1');

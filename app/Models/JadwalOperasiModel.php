@@ -81,6 +81,38 @@ class JadwalOperasiModel extends Model
     }
 
     /**
+     * Cek apakah pasien dengan No RM tertentu sudah pernah terdaftar pada tanggal operasi yang sama.
+     *
+     * @param string $noRm
+     * @param string $tanggalOperasi (Y-m-d)
+     * @param int|null $excludeId (opsional saat edit agar tidak memvalidasi record sendiri)
+     * @return array|null Kembalikan data record jika duplikat ditemukan, atau null jika belum ada
+     */
+    public function checkDuplicateJadwal(string $noRm, string $tanggalOperasi, ?int $excludeId = null): ?array
+    {
+        $cleanRm    = trim($noRm);
+        $paddedRm   = str_pad($cleanRm, 8, '0', STR_PAD_LEFT);
+        $unpaddedRm = ltrim($cleanRm, '0');
+        $rmList     = array_values(array_unique(array_filter([$cleanRm, $paddedRm, $unpaddedRm])));
+
+        if (empty($rmList) || empty($tanggalOperasi)) {
+            return null;
+        }
+
+        $builder = $this->where('tanggal_operasi', $tanggalOperasi)
+                        ->whereIn('no_rm', $rmList);
+
+        if ($excludeId !== null) {
+            $builder->where('id !=', $excludeId);
+        }
+
+        // Prioritaskan jadwal aktif (TERJADWAL / SELESAI) di urutan pertama
+        return $builder->orderBy("CASE WHEN status != 'BATAL' THEN 0 ELSE 1 END", 'ASC', false)
+                       ->orderBy('id', 'DESC')
+                       ->first();
+    }
+
+    /**
      * Base query with all relational joins
      */
     public function getJadwalComplete($id = null, $filters = [])
