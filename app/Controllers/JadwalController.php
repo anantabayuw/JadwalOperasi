@@ -40,7 +40,16 @@ class JadwalController extends BaseController
      */
     public function index()
     {
-        $filterDate     = $this->request->getGet('tanggal') ?? '';
+        $rawTanggal     = $this->request->getGet('tanggal');
+        // Default-kan ke tanggal hari ini jika parameter tanggal belum diset di URL
+        if ($rawTanggal === null) {
+            $filterDate = date('Y-m-d');
+        } elseif ($rawTanggal === 'all' || $rawTanggal === '') {
+            $filterDate = '';
+        } else {
+            $filterDate = trim($rawTanggal);
+        }
+
         $filterKasus    = $this->request->getGet('id_kasus') ?? '';
         $filterDivisi   = $this->request->getGet('id_divisi') ?? '';
         $filterDokter   = $this->request->getGet('id_dokter') ?? '';
@@ -863,7 +872,15 @@ class JadwalController extends BaseController
      */
     public function exportExcel()
     {
-        $filterDate   = $this->request->getGet('tanggal') ?? '';
+        $rawTanggal   = $this->request->getGet('tanggal');
+        if ($rawTanggal === null) {
+            $filterDate = date('Y-m-d');
+        } elseif ($rawTanggal === 'all' || $rawTanggal === '') {
+            $filterDate = '';
+        } else {
+            $filterDate = trim($rawTanggal);
+        }
+
         $filterKasus  = $this->request->getGet('id_kasus') ?? '';
         $filterDivisi = $this->request->getGet('id_divisi') ?? '';
         $filterDokter = $this->request->getGet('id_dokter') ?? '';

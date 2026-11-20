@@ -78,13 +78,33 @@
     </div>
     <div class="collapse show" id="collapseFilter">
         <div class="card-body py-3">
-            <form method="GET" action="<?= site_url('jadwal') ?>">
+            <form method="GET" action="<?= site_url('jadwal') ?>" id="formFilterJadwal">
                 <div class="form-row align-items-end">
-                    <div class="col-md-2 col-sm-6 mb-2">
-                        <label class="small font-weight-bold mb-1">Tanggal Operasi</label>
-                        <input type="date" name="tanggal" class="form-control form-control-sm" value="<?= esc($filters['tanggal']) ?>">
+                    <!-- Tanggal Operasi dengan Stepper Mundur / Maju / Hari Ini -->
+                    <div class="col-lg-3 col-md-4 col-sm-12 mb-2">
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <label class="small font-weight-bold mb-0">Tanggal Operasi</label>
+                           
+                        </div>
+                        <div class="input-group input-group-sm">
+                            <div class="input-group-prepend">
+                                <button type="button" class="btn btn-outline-secondary" id="btnPrevDate" title="Mundur 1 Hari (Hari Sebelumnya)">
+                                    <i class="fas fa-chevron-left"></i>
+                                </button>
+                            </div>
+                            <input type="date" name="tanggal" id="filterTanggal" class="form-control form-control-sm text-center font-weight-bold" value="<?= esc($filters['tanggal']) ?>">
+                            <div class="input-group-append">
+                                <button type="button" class="btn btn-outline-secondary" id="btnNextDate" title="Maju 1 Hari (Hari Berikutnya)">
+                                    <i class="fas fa-chevron-right"></i>
+                                </button>
+                                <!-- <button type="button" class="btn btn-primary" id="btnTodayDate" title="Set ke Tanggal Hari Ini (<?= date('d/m/Y') ?>)">
+                                    Hari Ini
+                                </button> -->
+                            </div>
+                        </div>
                     </div>
-                    <div class="col-md-2 col-sm-6 mb-2">
+
+                    <div class="col-lg-2 col-md-4 col-sm-6 mb-2">
                         <label class="small font-weight-bold mb-1">Kasus Bedah</label>
                         <select name="id_kasus" class="form-control form-control-sm select2">
                             <option value="">-- Semua Kasus --</option>
@@ -95,7 +115,8 @@
                             <?php endforeach; ?>
                         </select>
                     </div>
-                    <div class="col-md-2 col-sm-6 mb-2">
+
+                    <div class="col-lg-2 col-md-4 col-sm-6 mb-2">
                         <label class="small font-weight-bold mb-1">Divisi Bedah</label>
                         <select name="id_divisi" class="form-control form-control-sm select2">
                             <option value="">-- Semua Divisi --</option>
@@ -106,7 +127,8 @@
                             <?php endforeach; ?>
                         </select>
                     </div>
-                    <div class="col-md-2 col-sm-6 mb-2">
+
+                    <div class="col-lg-2 col-md-4 col-sm-6 mb-2">
                         <label class="small font-weight-bold mb-1">DPJP Bedah</label>
                         <select name="id_dokter" class="form-control form-control-sm select2">
                             <option value="">-- Semua Dokter --</option>
@@ -117,22 +139,26 @@
                             <?php endforeach; ?>
                         </select>
                     </div>
-                    <div class="col-md-2 col-sm-6 mb-2">
+
+                    <div class="col-lg-2 col-md-4 col-sm-6 mb-2">
                         <label class="small font-weight-bold mb-1">Status</label>
-                        <select name="status" class="form-control form-control-sm">
-                            <option value="">-- Semua Status --</option>
+                        <select name="status" class="form-control form-control-sm select2">
+                            <option value="">-- Semua --</option>
                             <option value="TERJADWAL" <?= ($filters['status'] === 'TERJADWAL') ? 'selected' : '' ?>>Terjadwal</option>
                             <option value="SELESAI" <?= ($filters['status'] === 'SELESAI') ? 'selected' : '' ?>>Selesai</option>
                             <option value="BATAL" <?= ($filters['status'] === 'BATAL') ? 'selected' : '' ?>>Batal</option>
                         </select>
                     </div>
-                    <div class="col-md-2 col-sm-6 mb-2">
-                        <button type="submit" class="btn btn-sm btn-primary btn-block">
-                            <i class="fas fa-search mr-1"></i> Terapkan
-                        </button>
-                        <a href="<?= site_url('jadwal') ?>" class="btn btn-sm btn-outline-secondary btn-block mt-1">
-                            <i class="fas fa-redo mr-1"></i> Reset
-                        </a>
+
+                    <div class="col-lg-2 col-md-4 col-sm-12 mb-2">
+                        <div class="d-flex">
+                            <button type="submit" class="btn btn-sm btn-primary mr-1">
+                                <i class="fas fa-search mr-1"></i> Tampil
+                            </button>
+                            <!-- <a href="<?= site_url('jadwal?tanggal=all') ?>" class="btn btn-sm btn-outline-secondary" title="Tampilkan Semua Tanggal">
+                                <i class="fas fa-globe mr-1"></i> Semua
+                            </a> -->
+                        </div>
                     </div>
                 </div>
             </form>
@@ -148,6 +174,7 @@
                 <i class="fas fa-table mr-1 text-teal"></i> Registrasi Jadwal Operasi
             </span>
             <span class="badge badge-primary ml-2"><?= count($jadwalList) ?> Data</span>
+            
         </div>
         <div class="small text-muted">
             <span class="mr-3"><i class="fas fa-square text-info"></i> Elektif</span>
@@ -451,6 +478,52 @@
             $('#groupKeteranganBatal').hide();
         }
     }
+
+    // ========================================================
+    // NAVIGASI FILTER TANGGAL OPERASI (MUNDUR / MAJU / HARI INI)
+    // ========================================================
+    function changeFilterDate(days) {
+        const $input = $('#filterTanggal');
+        let currentVal = $input.val();
+        let baseDate = currentVal ? new Date(currentVal + 'T00:00:00') : new Date();
+        baseDate.setDate(baseDate.getDate() + days);
+
+        const yyyy = baseDate.getFullYear();
+        const mm = String(baseDate.getMonth() + 1).padStart(2, '0');
+        const dd = String(baseDate.getDate()).padStart(2, '0');
+
+        $input.val(`${yyyy}-${mm}-${dd}`);
+        $('#formFilterJadwal').submit();
+    }
+
+    // Tombol Mundur 1 Hari
+    $('#btnPrevDate').on('click', function(e) {
+        e.preventDefault();
+        changeFilterDate(-1);
+    });
+
+    // Tombol Maju 1 Hari
+    $('#btnNextDate').on('click', function(e) {
+        e.preventDefault();
+        changeFilterDate(1);
+    });
+
+    // Tombol Set Tanggal Hari Ini
+    $('#btnTodayDate').on('click', function(e) {
+        e.preventDefault();
+        const today = new Date();
+        const yyyy = today.getFullYear();
+        const mm = String(today.getMonth() + 1).padStart(2, '0');
+        const dd = String(today.getDate()).padStart(2, '0');
+
+        $('#filterTanggal').val(`${yyyy}-${mm}-${dd}`);
+        $('#formFilterJadwal').submit();
+    });
+
+    // Otomatis submit saat tanggal diubah dari kalender/datepicker
+    $('#filterTanggal').on('change', function() {
+        $('#formFilterJadwal').submit();
+    });
 </script>
 <?= $this->endSection() ?>
 
