@@ -85,17 +85,17 @@
 
                 <div class="form-group col-md-4">
                     <label class="font-weight-bold small text-gray-700">3. Nama Lengkap Pasien <span class="text-danger">*</span></label>
-                    <input type="text" id="nama_pasien" name="nama_pasien" class="form-control" placeholder="Contoh: Tn. Saiman / An. Muchsin" value="<?= old('nama_pasien') ?>" required>
+                    <input type="text" id="nama_pasien" name="nama_pasien" class="form-control" placeholder="Contoh: Tn. Saiman / An. Muchsin" value="<?= old('nama_pasien') ?>" required readonly>
                 </div>
 
                 <div class="form-group col-md-2">
                     <label class="font-weight-bold small text-gray-700">5. Umur Pasien <span class="text-danger">*</span></label>
-                    <input type="text" id="umur" name="umur" class="form-control" placeholder="Contoh: 50 tahun" value="<?= old('umur') ?>" required>
+                    <input type="text" id="umur" name="umur" class="form-control" placeholder="Contoh: 50 tahun" value="<?= old('umur') ?>" required readonly>
                 </div>
 
                 <div class="form-group col-md-3">
                     <label class="font-weight-bold small text-gray-700">6. Jenis Kelamin <span class="text-danger">*</span></label>
-                    <select id="jenis_kelamin" name="jenis_kelamin" class="form-control" required>
+                    <select id="jenis_kelamin" name="jenis_kelamin" class="form-control" required readonly>
                         <option value="LAKI - LAKI" <?= (old('jenis_kelamin') === 'LAKI - LAKI') ? 'selected' : '' ?>>LAKI - LAKI</option>
                         <option value="PEREMPUAN" <?= (old('jenis_kelamin') === 'PEREMPUAN') ? 'selected' : '' ?>>PEREMPUAN</option>
                     </select>
